@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Surveying & Geomatics Course",
+  "short_name": "Surveying",
+  "description": "Offline Surveying and Geomatics course, lectures, questions and mock exams.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f5ef",
+  "theme_color": "#172b24",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

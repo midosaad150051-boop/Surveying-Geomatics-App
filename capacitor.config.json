@@ -1,0 +1,9 @@
+{
+  "appId": "com.study.surveyinggeomatics",
+  "appName": "Surveying & Geomatics",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#172b24"
+  }
+}

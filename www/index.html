@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surveying & Geomatics Complete Interactive Course (Lectures 7–10 + HW #4)</title>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --surface-alt: #F2EFE9;
+    --text: #2C2829;
+    --text-muted: #61585B;
+    --primary: #4A6B8A;
+    --primary-soft: #EBF1F6;
+    --accent: #2E9688;
+    --accent-soft: #E6F4F2;
+    --sand: #EBC391;
+    --sand-soft: #FBF4EB;
+    --danger: #C05638;
+    --danger-soft: #FCEEE9;
+    --border: #E0DAD1;
+    --shadow: 0 4px 16px rgba(44, 40, 41, 0.06);
+    --radius: 12px;
+  }
+
+  body.dark {
+    --bg: #17191C;
+    --surface: #212429;
+    --surface-alt: #2A2E35;
+    --text: #EAE6DF;
+    --text-muted: #A9A29C;
+    --primary: #7494B4;
+    --primary-soft: #24303C;
+    --accent: #37AF9E;
+    --accent-soft: #1E3532;
+    --sand: #EBC391;
+    --sand-soft: #332B21;
+    --danger: #E07A5F;
+    --danger-soft: #3A231E;
+    --border: #363B42;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", "Tahoma", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  /* Top Header & Nav */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .top-bar {
+    max-width: 1240px;
+    margin: auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .brand h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .brand span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  nav.tabs {
+    max-width: 1240px;
+    margin: auto;
+    padding: 0 18px 10px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.86rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1240px;
+    margin: 20px auto;
+    padding: 0 18px 60px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Progress Banner */
+  .progress-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card {
+    background: var(--surface-alt);
+    padding: 10px 14px;
+    border-radius: 9px;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--text-muted); }
+  .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+
+  /* Lecture Selector Pills */
+  .pill-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Cards & Bilingual Blocks */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .ar-block {
+    direction: rtl;
+    text-align: right;
+    font-size: 0.98rem;
+  }
+  .ar-block ul, .ar-block ol {
+    padding-right: 22px;
+    margin: 8px 0;
+  }
+  .ar-block li { margin-bottom: 6px; }
+  .en-block {
+    direction: ltr;
+    text-align: left;
+  }
+
+  body.hide-ar .ar-only { display: none !important; }
+  body.hide-en .en-only { display: none !important; }
+
+  code {
+    background: var(--surface-alt);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    color: var(--primary);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .example-box {
+    background: var(--sand-soft);
+    border-right: 4px solid var(--sand);
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    direction: rtl;
+    text-align: right;
+  }
+  .svg-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 12px 0;
+  }
+
+  .terms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .term-chip {
+    background: var(--accent-soft);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .term-chip strong { color: var(--accent); display: block; direction: ltr; }
+  .term-chip span { direction: rtl; display: block; text-align: right; }
+
+  .hw-item {
+    background: var(--surface-alt);
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-right: 4px solid var(--accent);
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    direction: ltr;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: var(--surface-alt); }
+
+  /* Flashcards */
+  .fc-stage {
+    max-width: 640px;
+    margin: 20px auto;
+    perspective: 1000px;
+  }
+  .fc-card {
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    border-radius: 16px;
+    min-height: 240px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+  }
+  .fc-card:hover { transform: translateY(-2px); }
+  .fc-front { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+  .fc-back { display: none; width: 100%; }
+  .fc-card.flipped .fc-front { display: none; }
+  .fc-card.flipped .fc-back { display: block; }
+
+  /* Quiz / Question Bank */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .q-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    margin: 7px 0;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  .q-opt:hover { border-color: var(--primary); }
+  .q-opt.correct { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+  .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+  .q-exp {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    direction: rtl;
+    text-align: right;
+    display: none;
+  }
+  .q-exp.show { display: block; }
+
+  /* Calculators Grid */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .input-row label { font-size: 0.84rem; font-weight: 600; min-width: 110px; }
+  input, select {
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .calc-out {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* Mock Exam Timer Bar */
+  .exam-header {
+    position: sticky;
+    top: 64px;
+    z-index: 90;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .timer-box {
+    font-size: 1.2rem;
+    font-weight: 800;
+    background: rgba(0,0,0,0.22);
+    padding: 4px 12px;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .brand h1 { font-size: 0.92rem; }
+    .tab-btn { padding: 6px 10px; font-size: 0.8rem; }
+  }
+</style>
+
+<meta name="theme-color" content="#172b24">\n<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: contain; }
+button, a, input, select, textarea { touch-action: manipulation; }
+@media (max-width: 700px) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  img, video, canvas, table { max-width: 100%; }
+  pre { max-width: 100%; overflow-x: auto; }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">GEO</div>
+      <div>
+        <h1>Surveying & Geomatics — Complete Interactive Portal</h1>
+        <span>2nd Year Civil Engineering • Cairo University • Dr. Mohamed Gomaa (Lectures 7–10 + HW #4)</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="langModeBtn" onclick="cycleLangMode()">🌐 EN + AR</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+      <button class="btn" onclick="resetAllProgress()" title="Reset Saved Progress">↺ Reset</button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('lectures', this)">📚 Lectures & HW #4</button>
+    <button class="tab-btn" onclick="switchTab('english', this)">🎓 English Exam Guide & Model Answers</button>
+    <button class="tab-btn" onclick="switchTab('formulas', this)">🧮 Formulas & Calculators</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">🗂️ Flashcards</button>
+    <button class="tab-btn" onclick="switchTab('qbank', this)">❓ Question Bank (67 Qs)</button>
+    <button class="tab-btn" onclick="switchTab('exams', this)">⏱️ 3 Mock Exams</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Live Progress Strip -->
+  <div class="progress-strip">
+    <div class="stat-card">
+      <div class="stat-label">Modules Completed (الوحدات المكتملة)</div>
+      <div class="stat-val" id="statModules">0 / 6</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Flashcards Mastered (المصطلحات المحفوظة)</div>
+      <div class="stat-val" id="statCards">0 / 24</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Question Bank Solved (بنك الأسئلة)</div>
+      <div class="stat-val" id="statBank">0 / 67</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Mock Exams Best Score (أعلى درجة)</div>
+      <div class="stat-val" id="statExam">—</div>
+    </div>
+  </div>
+
+  <!-- VIEW 1: LECTURES & HOMEWORK 4 -->
+  <section id="view-lectures" class="view active">
+    <div class="pill-bar" id="modulePills"></div>
+    <div id="moduleContainer"></div>
+  </section>
+
+  <!-- VIEW 2: ENGLISH EXAM DECODER & MODEL ANSWERS -->
+  <section id="view-english" class="view">
+    <div class="card">
+      <span class="badge">Exam Skill Builder • مهارات فهم وحل امتحان الإنجليزي</span>
+      <h2>How to Understand & Answer Surveying Exam Questions in English</h2>
+      <p class="ar-block" style="margin-top:8px;">عشان متتلخبطش في صيغة السؤال بالانجليزي في الامتحان، احفظ جدول الكلمات المفتاحية ده—أول كلمة في السؤال بتحددلك شكل الإجابة المطلوبة بالظبط:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Exam Keyword</th>
+              <th>المعنى والمطلوب في الإجابة</th>
+              <th>نصيحة سريعة للحل</th>
+            </tr>
+          </thead>
+          <tbody id="commandWordsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <h3 style="margin:16px 0 10px;">University-Level Short Model Answers (إجابات نموذجية قصيرة سهلة الحفظ)</h3>
+    <div id="modelAnswersContainer"></div>
+  </section>
+
+  <!-- VIEW 3: FORMULAS & INTERACTIVE CALCULATORS -->
+  <section id="view-formulas" class="view">
+    <div class="card">
+      <span class="badge">Complete Formula Sheet • ملخص كل القوانين</span>
+      <h2>All Course Equations at a Glance</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lecture</th>
+              <th>Formula Name</th>
+              <th>Equation</th>
+              <th>Notes / Conditions</th>
+            </tr>
+          </thead>
+          <tbody id="formulaSheetBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3 style="margin:18px 0 10px;">Interactive Surveying Calculators (تأكد من حساباتك خطوة بخطوة)</h3>
+    <div class="calc-grid">
+      <!-- Calc 1: FL/FR -->
+      <div class="card">
+        <h4>1. FL / FR Angle & Index Error Solver</h4>
+        <div class="input-row"><label>Circle Type:</label>
+          <select id="c1Type"><option value="hz">Horizontal (|FR - FL| = 180°)</option><option value="vl">Vertical / Zenith (FL + FR = 360°)</option></select>
+        </div>
+        <div class="input-row"><label>FL (° ' ''):</label>
+          <input type="number" id="c1FlD" value="25" style="width:65px">
+          <input type="number" id="c1FlM" value="12" style="width:60px">
+          <input type="number" id="c1FlS" value="0" style="width:65px">
+        </div>
+        <div class="input-row"><label>FR (° ' ''):</label>
+          <input type="number" id="c1FrD" value="205" style="width:65px">
+          <input type="number" id="c1FrM" value="25" style="width:60px">
+          <input type="number" id="c1FrS" value="0" style="width:65px">
+        </div>
+        <button class="btn btn-primary" onclick="runCalc1()">Compute</button>
+        <div class="calc-out" id="c1Out">Enter FL and FR readings above.</div>
+      </div>
+
+      <!-- Calc 2: Instrument Errors -->
+      <div class="card">
+        <h4>2. Instrument Errors (β, γ₁, γ₂)</h4>
+        <div class="input-row"><label>Error Value ('):</label><input type="number" id="c2Err" value="20" step="0.1" style="width:110px"></div>
+        <div class="input-row"><label>Vertical Angle V (°):</label><input type="number" id="c2V" value="45" step="0.1" style="width:110px"></div>
+        <button class="btn btn-primary" onclick="runCalc2()">Calculate Δ, Δ₁, Δ₂</button>
+        <div class="calc-out" id="c2Out">Computes Tilt (β tan V), Collimation (γ₁ sec V), and Trunnion (γ₂ tan V).</div>
+      </div>
+
+      <!-- Calc 3: Coordinates & Reduced Level -->
+      <div class="card">
+        <h4>3. Plane ↔ Polar & Reduced Level (RL)</h4>
+        <div class="input-row"><label>ΔE (m) / ΔN (m):</label>
+          <input type="number" id="c3dE" value="156.22" step="0.01" style="width:95px">
+          <input type="number" id="c3dN" value="-274.55" step="0.01" style="width:95px">
+        </div>
+        <button class="btn btn-primary" onclick="runCalc3a()">Convert to Distance & Bearing</button>
+        <div class="calc-out" id="c3aOut">Result appears here.</div>
+        <hr style="margin:12px 0;border:none;border-top:1px solid var(--border);">
+        <div class="input-row"><label>RL_A, hi, hr (m):</label>
+          <input type="number" id="c3rlA" value="50" style="width:65px">
+          <input type="number" id="c3hi" value="1.5" step="0.1" style="width:60px">
+          <input type="number" id="c3hr" value="1.8" step="0.1" style="width:60px">
+        </div>
+        <div class="input-row"><label>Slope S (m), V (°):</label>
+          <input type="number" id="c3S" value="200" style="width:80px">
+          <input type="number" id="c3V" value="2" step="0.1" style="width:70px">
+        </div>
+        <button class="btn btn-accent" onclick="runCalc3b()">Compute RL_B & D</button>
+        <div class="calc-out" id="c3bOut">Result appears here.</div>
+      </div>
+
+      <!-- Calc 4: 6-Step EDM Reduction -->
+      <div class="card">
+        <h4>4. 6-Step EDM Distance Reduction</h4>
+        <div class="input-row"><label>S₁ (m) & P.C. (mm):</label>
+          <input type="number" id="c4S1" value="8453.728" step="0.001" style="width:105px">
+          <input type="number" id="c4PC" value="-3" step="1" style="width:65px">
+        </div>
+        <div class="input-row"><label>T (°C) & P (mm bar):</label>
+          <input type="number" id="c4T" value="22" style="width:70px">
+          <input type="number" id="c4P" value="1010" style="width:80px">
+        </div>
+        <div class="input-row"><label>V (°) & Mean H (m):</label>
+          <input type="number" id="c4V" value="5.3703" step="0.01" style="width:80px">
+          <input type="number" id="c4H" value="270" style="width:80px">
+        </div>
+        <div class="input-row"><label>Scale Factor (S.F.):</label>
+          <input type="number" id="c4SF" value="1.0003" step="0.0001" style="width:100px">
+        </div>
+        <button class="btn btn-primary" onclick="runCalc4()">Run 6-Step Reduction</button>
+        <div class="calc-out" id="c4Out">Computes S₂, T.P.C., S₃, D₁, D₂, and D₃.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: FLASHCARDS -->
+  <section id="view-flashcards" class="view">
+    <div class="pill-bar" id="fcFilters"></div>
+    <div class="fc-stage">
+      <div class="fc-card" id="fcCard" onclick="this.classList.toggle('flipped')">
+        <span class="badge" id="fcBadge">Lec 7</span>
+        <div class="fc-front" id="fcFront">Loading...</div>
+        <div class="fc-back" id="fcBack">
+          <p id="fcBackEn" style="font-weight:600;margin-bottom:10px;"></p>
+          <p id="fcBackAr" class="ar-block" style="color:var(--accent);font-weight:700;"></p>
+        </div>
+        <small style="margin-top:16px;color:var(--text-muted);">Click card to flip • اضغط لقلب البطاقة</small>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
+        <button class="btn" onclick="prevCard()">← Previous</button>
+        <button class="btn btn-accent" onclick="toggleMasterCard()">✓ Mark Mastered</button>
+        <button class="btn" onclick="nextCard()">Next →</button>
+      </div>
+      <p id="fcCounter" style="text-align:center;margin-top:8px;font-size:0.85rem;color:var(--text-muted);"></p>
+    </div>
+  </section>
+
+  <!-- VIEW 5: QUESTION BANK -->
+  <section id="view-qbank" class="view">
+    <div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="qbLecFilter" onchange="renderQBank()">
+          <option value="ALL">All Lectures (كل المحاضرات)</option>
+          <option value="Lec 7">Lecture 7: Theodolite & Angles</option>
+          <option value="Week 9 Traverse">Week 9: Traverse</option>
+          <option value="Lec 9 Errors">Lecture 9: Testing & Errors</option>
+          <option value="Week 10 TS">Week 10: Total Station</option>
+          <option value="Week 10 EDM">Week 10: EDM</option>
+        </select>
+        <select id="qbTypeFilter" onchange="renderQBank()">
+          <option value="ALL">All Question Types (كل الأنواع)</option>
+          <option value="MCQ">Multiple Choice (MCQ)</option>
+          <option value="TF">True / False</option>
+          <option value="Subjective">Definitions / Explain / Compare / List</option>
+          <option value="Calculation">Calculations</option>
+        </select>
+      </div>
+      <span id="qbCountLabel" style="font-weight:700;color:var(--primary);"></span>
+    </div>
+    <div id="qbankContainer"></div>
+  </section>
+
+  <!-- VIEW 6: 3 TIMED MOCK EXAMS -->
+  <section id="view-exams" class="view">
+    <div id="examSelector">
+      <div class="card">
+        <span class="badge">Exam Simulation • محاكاة الامتحان الحقيقي</span>
+        <h2>Choose a Timed Mock Exam</h2>
+        <p class="ar-block">اختبر نفسك بالوقت! بعد تسليم الامتحان هيتصحح أوتوماتيك وتظهرلك درجتك مع شرح مصري مبسط لكل سؤال غلطت فيه.</p>
+      </div>
+      <div class="calc-grid" id="examCardsGrid"></div>
+    </div>
+    <div id="activeExamArea" style="display:none;"></div>
+  </section>
+</main>
+
+<script>
+const COURSE_DATA = {"modules": [{"id": "lec7", "badge": "Module 1 • Lecture 7", "title_en": "Angle Measurement: Theodolite (Optical & Electronic) & Total Station", "title_ar": "المحاضرة السابعة: قياس الزوايا وأجهزة التيودوليت (البصري والإلكتروني) والتوتال ستيشن", "summary_ar": "في المحاضرة دي بنتعرف على أجهزة قياس الزوايا الأفقية والرأسية، تطورها من الأجهزة القديمة للتوتال ستيشن، مكونات الجهاز، إزاي نظبط التسامت والأفقية في الموقع، ونظام الوضع المتياسر (FL) والمتيامن (FR) وجداول حساب الزوايا.", "sections": [{"heading_en": "1. Classification of Theodolites & Total Station", "heading_ar": "تصنيف أجهزة التيودوليت والتوتال ستيشن (حسب طريقة القراءة)", "content_ar": "\n                <p>أجهزة قياس الزوايا بتتقسم حسب طريقة قراءة الدوائر المدرجة لـ 4 أنواع:</p>\n                <ul>\n                    <li><strong>Transit Theodolite:</strong> جهاز قديم جداً ومعدني وبقى مهجور (Very old and obsolete).</li>\n                    <li><strong>Optical (Opto-mechanical) Theodolite:</strong> الدائرة الأفقية (<code>HZ</code>) والرأسية (<code>VL</code>) مصنوعين من <strong>الزجاج (Glass)</strong>، وبنقرأ الزوايا عن طريق عدسة عينية خاصة بقراءة الدوائر (Circle reading eyepiece / micrometer).</li>\n                    <li><strong>Digital / Electronic Theodolite:</strong> القراءات بتظهر أرقام جاهزة على شاشة رقمية (LCD screen) بدون عدسات قراءة.</li>\n                    <li><strong>Total Station (محطة الرصد المتكاملة):</strong> بيجمع في جهاز واحد بين: <strong>Electronic Theodolite</strong> (لقياس الزوايا) + <strong>EDM</strong> (لقياس المسافات إلكترونياً) + <strong>On-board Microprocessor</strong> (معالج للحسابات) + <strong>Data Storage</strong> (ذاكرة داخلية أو كارت) + <strong>Prisms</strong> (عواكس).</li>\n                </ul>\n                ", "key_terms": [["Obsolete", "قديم ومهجور / بطل استخدامه"], ["Circle reading eyepiece", "عدسة قراءة الدوائر المدرجة في التيودوليت البصري"], ["EDM (Electronic Distance Measurement)", "وحدة قياس المسافات إلكترونياً"]]}, {"heading_en": "2. Definitions of Horizontal, Vertical & Zenith Angles", "heading_ar": "تعريف الزاوية الأفقية والرأسية والسمتية", "content_ar": "\n                <ul>\n                    <li><strong>Horizontal Angle (الزاوية الأفقية):</strong> هي الزاوية المقاسة في <strong>المستوى الأفقي</strong> (المعرف بالجهاز) بين المستوى الرأسي المار بالنقطة الأولى والمستوى الرأسي المار بالنقطة الثانية.</li>\n                    <li><strong>Vertical Angle (الزاوية الرأسية - V):</strong> هي الزاوية المقاسة في <strong>المستوى الرأسي</strong> بين المستوى الأفقي المار بالجهاز وخط النظر المار بالهدف. لو الهدف فوق المستوى الأفقي تبقى <strong>زاوية ارتفاع (Elevation +ve)</strong>، ولو تحته تبقى <strong>زاوية انخفاض (Depression -ve)</strong>.</li>\n                    <li><strong>Zenith Angle (الزاوية السمتية - Z):</strong> هي الزاوية المقاسة في المستوى الرأسي من <strong>الخط الرأسي العلوي (Zenith = 0°)</strong> لحد خط النظر. والعلاقة بينهم: <code>V = 90° - Z</code>.</li>\n                </ul>\n                <div class=\"svg-box\">\n                    <svg viewBox=\"0 0 520 190\" width=\"100%\" style=\"max-width:500px;display:block;margin:auto;\">\n                        <line x1=\"80\" y1=\"20\" x2=\"80\" y2=\"170\" stroke=\"#61585B\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n                        <line x1=\"40\" y1=\"115\" x2=\"470\" y2=\"115\" stroke=\"#7494B4\" stroke-width=\"2.5\"/>\n                        <line x1=\"80\" y1=\"115\" x2=\"410\" y2=\"35\" stroke=\"#37AF9E\" stroke-width=\"2.5\"/>\n                        <line x1=\"80\" y1=\"115\" x2=\"410\" y2=\"165\" stroke=\"#D97757\" stroke-width=\"2.5\"/>\n                        <path d=\"M 80 75 A 40 40 0 0 1 118 106\" fill=\"none\" stroke=\"#61585B\" stroke-width=\"2\"/>\n                        <path d=\"M 165 115 A 85 85 0 0 0 162 95\" fill=\"none\" stroke=\"#37AF9E\" stroke-width=\"2.5\"/>\n                        <path d=\"M 155 115 A 75 75 0 0 1 152 126\" fill=\"none\" stroke=\"#D97757\" stroke-width=\"2.5\"/>\n                        <text x=\"65\" y=\"15\" font-size=\"12\" fill=\"#61585B\" font-weight=\"bold\">Zenith (0°)</text>\n                        <text x=\"105\" y=\"72\" font-size=\"12\" fill=\"#61585B\" font-weight=\"bold\">Z (Zenith Angle)</text>\n                        <text x=\"175\" y=\"98\" font-size=\"12\" fill=\"#2A8C7E\" font-weight=\"bold\">+V (Elevation)</text>\n                        <text x=\"170\" y=\"138\" font-size=\"12\" fill=\"#C05638\" font-weight=\"bold\">-V (Depression)</text>\n                        <text x=\"360\" y=\"108\" font-size=\"12\" fill=\"#4A6B8A\" font-weight=\"bold\">Horizontal Plane (V=0°, Z=90°)</text>\n                        <circle cx=\"80\" cy=\"115\" r=\"5\" fill=\"#61585B\"/>\n                    </svg>\n                </div>\n                ", "key_terms": [["Elevation Angle (+ve)", "زاوية ارتفاع موجبة (فوق المستوى الأفقي)"], ["Depression Angle (-ve)", "زاوية انخفاض سالبة (تحت المستوى الأفقي)"], ["Zenith Angle (Z)", "الزاوية السمتية المقاسة من الاتجاه الرأسي لأعلى"]]}, {"heading_en": "3. Fundamental Axes, Assemblies, Digital Reading & Axis Compensation", "heading_ar": "المحاور الأساسية والأجزاء الميكانيكية ونظام القراءة الرقمي ومعوض الميل", "content_ar": "\n                <p><strong>أولاً: المحاور الأساسية الثلاثة (Three Fundamental Axes):</strong></p>\n                <ul>\n                    <li><strong>Vertical Axis (المحور الرأسي):</strong> المحور اللي بيلف حواليه الجهاز أفقياً.</li>\n                    <li><strong>Horizontal / Transverse / Trunnion Axis (المحور الأفقي):</strong> المحور اللي بيتقلب حواليه المنظار رأسياً (Plunging).</li>\n                    <li><strong>Line of Sight / Collimation Axis (خط النظر):</strong> الخط الوهمي الواصل بين تقاطع حامل الشعرات والمركز البصري للعدسة الشيئية.</li>\n                </ul>\n                <p><strong>ثانياً: المجموعات الميكانيكية الثلاثة (Three Assemblies of a Theodolite):</strong></p>\n                <ul>\n                    <li><strong>1. Levelling Head Assembly (قاعدة التسوية):</strong> بتشمل مسامير التسوية الثلاثة (Foot screws)، القاعدة القابلة للفصل (<code>Detachable Tribrach</code>)، عدسة التسامت البصري (<code>Optical plummet</code>)، وميزان التسوية الدائري (<code>Circular bubble</code>).</li>\n                    <li><strong>2. Horizontal Circle Assembly (مجموعة الدائرة الأفقية):</strong> الدائرة الأفقية الزجاجية، مسمار الربط الأفقي (Horizontal clamp)، مسمار الحركة البطيئة (Tangent screw)، ومرآة الإضاءة.</li>\n                    <li><strong>3. Alidade Assembly (المجموعة العلوية / الأليداد):</strong> الحوامل (Standards)، الدائرة الرأسية المثبتة في المنظار، المنظار (Telescope)، وميزان التسوية الطولي الدقيق (<code>Plate bubble</code>).</li>\n                </ul>\n                <p><strong>ثالثاً: نظام القراءة في التيودوليت الرقمي (Digital Reading System):</strong><br>\n                الدوائر الزجاجية مطبوع عليها كود ثنائي (<strong>Binary-coded tracks</strong>) مربعات شفافة ومظلمة. بيمر ضوء من مصفوفة دايودات (<strong>Diode array</strong>) خلال الدائرة، وبتستقبله حساسات ضوئية (<strong>Photodetector array</strong>). لو الضوء عدى يدّي نبضة <code>1</code> ولو اتحجب يدّي <code>0</code> (مثلاً <code>01011</code>)، والمعالج بيحول الكود الثنائي لدرجات ودقائق وثواني على الشاشة.</p>\n                <p><strong>رابعاً: معوض الميل الأوتوماتيكي (Automatic Axis Compensation):</strong><br>\n                كل أجهزة التوتال ستيشن الحديثة فيها حساس سائل إلكتروني (Liquid tilt sensor) بيصحح أي ميل بسيط في المحور الرأسي أوتوماتيكياً بطريقتين: <strong>Magnetic Detection</strong> (ملفات حث مغناطيسي بتقيس فرق الجهد مع حركة السائل) أو <strong>Photodiode Detection</strong> (ضوء LED بيمر خلال السائل لحساسات ضوئية). والـ <strong>Dual-Axis Compensation</strong> بيصحح الميل في اتجاه الرصد وفي اتجاه المحور الأفقي (Trunnion axis) عشان يمنع أخطاء الزوايا الأفقية في الأرصاد الحادة.</p>\n                ", "key_terms": [["Tribrach", "قاعدة التثبيت والتسوية الثلاثية القابلة للفصل"], ["Tangent Screw", "مسمار الحركة البطيئة للضبط الدقيق"], ["Dual-Axis Compensation", "معوض ميل ثنائي المحور لتصحيح ميل الجهاز أوتوماتيكياً"]]}, {"heading_en": "4. Setting Up the Instrument (Centering & Leveling)", "heading_ar": "ضبط الجهاز في الموقع (التسامت والتسوية)", "content_ar": "\n                <p>الهدف من ضبط الجهاز هو جعل <strong>المحور الرأسي يمر بالنقطة الأرضية بالظبط (Centering)</strong> ويكون <strong>رأسي تماماً / الجهاز أفقي تماماً (Leveling)</strong>:</p>\n                <ol>\n                    <li><strong>تثبيت الحامل (Tripod):</strong> نحط الحامل فوق النقطة الأرضية بحيث تكون قاعدته أفقية تقريباً، ونغرز أرجله في الأرض بقوة.</li>\n                    <li><strong>التسامت (Centering):</strong> نركب الجهاز ونربطه بمسمار الحامل، ونبص في <strong>التسامت البصري (Optical plummet)</strong> (نلف العدسة العينية لتوضيح الدائرة/الشعرات، ونحرك حلقة الفوكس لتوضيح النقطة الأرضية)، ونحرك الحامل أو نفك مسمار التثبيت ونزحزح الجهاز لحد ما النقطة تيجي في مركز الدائرة.</li>\n                    <li><strong>التسوية التقريبية (Rough Leveling):</strong> نظبط فقاعة <strong>ميزان التسوية الدائري (Circular bubble)</strong> باستخدام <strong>أرجل الحامل الثلاثي (Tripod legs)</strong>.</li>\n                    <li><strong>التسوية الدقيقة (Fine Leveling):</strong> نظبط فقاعة <strong>ميزان التسوية الطولي (Plate bubble)</strong> باستخدام <strong>مسامير التسوية الثلاثة (Foot screws)</strong>:\n                        <ul>\n                            <li><strong>الوضع (a):</strong> نخلي ميزان التسوية الطولي موازي لمسمارين من مسامير التسوية، ونلف المسمارين مع بعض في <strong>اتجاهين متضادين (Opposite directions)</strong> (للداخل معاً أو للخارج معاً) لحد ما الفقاعة تيجي في النص.</li>\n                            <li><strong>الوضع (b):</strong> نلف الجهاز <code>90°</code> بحيث الميزان الطولي يبقى في اتجاه المسمار الثالث، ونظبط الفقاعة باستخدام <strong>المسمار الثالث فقط (Third foot screw only)</strong>.</li>\n                        </ul>\n                    </li>\n                </ol>\n                ", "key_terms": [["Centering", "التسامت: جعل المحور الرأسي للجهاز يمر بالنقطة المحتلة"], ["Circular Bubble -> Tripod Legs", "ميزان التسوية الدائري يُضبط بأرجل الحامل"], ["Plate Bubble -> Foot Screws", "ميزان التسوية الطولي يُضبط بمسامير التسوية"]]}, {"heading_en": "5. Face Left (FL), Face Right (FR) & Reading Systems", "heading_ar": "الوضع المتياسر (FL) والمتيامن (FR) وأنظمة قراءة الزوايا", "content_ar": "\n                <ul>\n                    <li><strong>Face Left (FL - الوضع المتياسر):</strong> الدائرة الرأسية بتكون على <strong>شمال الراصد (Left of observer)</strong>.</li>\n                    <li><strong>Face Right (FR - الوضع المتيامن):</strong> الدائرة الرأسية بتكون على <strong>يمين الراصد (Right of observer)</strong>. (بننتقل من وضع للتاني بقلب المنظار رأسياً Plunging ولف الجهاز أفقياً 180°).</li>\n                    <li><strong>أهمية الرصد في الوضعين:</strong> أخذ متوسط القراءتين بيلغي <strong>خطأ عدم تعامد خط النظر (Collimation error)</strong> و<strong>خطأ المحور الأفقي (Trunnion error)</strong> و<strong>خطأ الصفر الرأسي (Vertical index error)</strong>.</li>\n                    <li><strong>شروط التحقق (بدون أخطاء):</strong>\n                        <ul>\n                            <li>في الدائرة الأفقية: <code>|FR - FL| = 180°</code></li>\n                            <li>في الدائرة الرأسية (السمتية): <code>FL + FR = 360°</code></li>\n                        </ul>\n                    </li>\n                    <li><strong>أنظمة القراءة الثلاثة (Reading Systems):</strong>\n                        <ul>\n                            <li><strong>Direct Reading System:</strong> شرطة الدرجة بتشاور مباشرة على تدريج الدقائق من 0 لـ 60 (مثال المحاضرة: <code>V = 86° 17'</code>، <code>HZ = 235° 42'</code>).</li>\n                            <li><strong>Micrometer Reading System:</strong> شرطتين بيحصروا رقم الدرجة في الشباك الرئيسي، وشباك جانبي للميكرومتر بيدّي الدقائق والثواني (مثال المحاضرة: <code>HZ = 127° 29' 10''</code>، <code>V = 92° 43' 50''</code>).</li>\n                            <li><strong>Digital System:</strong> القراءة بتظهر مباشرة على الشاشة (مثال: <code>V = 67° 05' 10''</code>، <code>HZ = 137° 08' 24''</code>).</li>\n                        </ul>\n                    </li>\n                </ul>\n                <div class=\"example-box\">\n                    <strong>مثال محلول من المحاضرة 7 (جدول حساب الزوايا الأفقية والرأسية):</strong><br>\n                    <strong>1) الدائرة الأفقية (Horizontal Circle):</strong><br>\n                    • نقطة B: <code>FL = 25° 12' 00''</code> ، <code>FR = 205° 25' 00''</code> ← الفرق = <code>180° 13' 00''</code> ← الاتجاه المختصر <code>Reduced Dir = (25°12' + (205°25' - 180°))/2 = 25° 18' 30''</code>.<br>\n                    • نقطة C: <code>FL = 45° 17' 00''</code> ، <code>FR = 225° 30' 00''</code> ← الفرق = <code>180° 13' 00''</code> ← الاتجاه المختصر <code>Reduced Dir = 45° 23' 30''</code>.<br>\n                    • <strong>الزاوية الأفقية النهائية (BAC):</strong> <code>45° 23' 30'' - 25° 18' 30'' = 20° 05' 00''</code>.<br><br>\n                    <strong>2) الدائرة الرأسية (Vertical Circle):</strong><br>\n                    • نقطة B: <code>FL = 95° 07' 00''</code> ، <code>FR = 264° 59' 00''</code> ← المجموع = <code>360° 06' 00''</code>.<br>\n                    <code>Reduced FL = 90° - 95°07'00'' = -5° 07' 00''</code> ، <code>Reduced FR = 264°59'00'' - 270° = -5° 01' 00''</code> ← المتوسط = <code>-5° 04' 00''</code> (انخفاض).<br>\n                    • نقطة C: <code>FL = 85° 02' 00''</code> ، <code>FR = 275° 04' 00''</code> ← المجموع = <code>360° 06' 00''</code> ← المتوسط = <code>+5° 01' 00''</code> (ارتفاع).\n                </div>\n                ", "key_terms": [["Face Left (FL)", "الوضع المتياسر (الدائرة الرأسية يسار الراصد)"], ["Face Right (FR)", "الوضع المتيامن (الدائرة الرأسية يمين الراصد)"], ["Reduced Direction", "الاتجاه المختصر (متوسط الوضعين المتياسر والمتيامن)"]]}]}, {"id": "lec9_trav", "badge": "Module 2 • Week 9", "title_en": "Traverse: Computation and Adjustment", "title_ar": "الأسبوع التاسع: المضلعات (حساباتها وضبطها وتصحيحها)", "summary_ar": "المضلع (Traverse) هو عصب الرفع المساحي لنقل الإحداثيات (E, N) من نقط معلومة لنقط جديدة تغطي المشروع. هنتعلم أنواع المضلعات، التحقق من الزوايا وتصحيحها، حساب الانحرافات، حساب خطأ القفل الخطي والدقة النسبية، وضبط الإحداثيات بطريقة بوديتش (Bowditch) والترانزيت (Transit).", "sections": [{"heading_en": "1. Definition, Purpose, Procedure & Types of Traverses", "heading_ar": "تعريف المضلع، الغرض منه، خطواته، وأنواعه", "content_ar": "\n                <ul>\n                    <li><strong>Definition (التعريف):</strong> سلسلة من الخطوط المتصلة التي تُقاس أطوالها واتجاهاتها (إحداثيات قطبية <code>θ, d</code>) وتُحول إلى إحداثيات متعامدة <code>(E, N)</code>.</li>\n                    <li><strong>Purpose (الغرض):</strong> مدّ ونقل نقاط التحكم الأفقية (<strong>Extend horizontal control</strong>) من نقطة أو نقطتين معلومتين لتغطية مساحة المشروع لأغراض <strong>الرفع التفصيلي (Intersection / Detailing)</strong> و<strong>التوقيع المساحي (Setting out)</strong>.</li>\n                    <li><strong>6-Step Procedure (خطوات العمل):</strong>\n                        (1) استكشاف الموقع واختيار أماكن النقاط ← (2) تثبيت النقاط (مسامير في الأسفلت أو الخرسانة) ← (3) قياس جميع الزوايا والأطوال ← (4) التحقق من دقة الزوايا والأطوال ← (5) إعادة الرصد لو مرفوض ← (6) ضبط الأخطاء وحساب الإحداثيات النهائية.\n                    </li>\n                    <li><strong>Types of Traverse (أنواع المضلعات):</strong>\n                        <ul>\n                            <li><strong>Closed Traverse (المضلع المقفول):</strong> يبدأ وينتهي عند نفس النقطة (حلقة مغلقة). نقدر نتحقق فيه من <strong>مجموع الزوايا</strong> ومن <strong>قفل الإحداثيات</strong> (لازم يرجع لنفس إحداثيات البداية).</li>\n                            <li><strong>Link Traverse (المضلع الموصل):</strong> يربط بين نقطتين معلومتين مختلفتين بانحرافين معلومين في البداية والنهاية. نتحقق فيه بمقارنة الإحداثيات المحسوبة للنهاية مع إحداثياتها المعلومة.</li>\n                            <li><strong>Unclosed / Open Traverse (المضلع المفتوح):</strong> ينتهي عند نقطة مجهولة، وبالتالي <strong>ليس له أي تحقيق حسابي (No check)</strong>.</li>\n                        </ul>\n                    </li>\n                </ul>\n                ", "key_terms": [["Extend horizontal control", "نقل ومد نقاط التحكم الأفقية"], ["Closed Traverse", "مضلع مقفول يبدأ وينتهي عند نفس المحطة"], ["Link Traverse", "مضلع موصل يربط بين نقطتين معلومتي الإحداثيات"]]}, {"heading_en": "2. Internal vs. External Angles & Station Selection Rules", "heading_ar": "الزوايا الداخلية والخارجية وشروط اختيار نقاط المضلع", "content_ar": "\n                <p><strong>أولاً: نوع الزوايا (يعتمد على اتجاه ترقيم المحطات):</strong></p>\n                <ul>\n                    <li><strong>Internal Angles (الزوايا الداخلية):</strong> لما نسمي المحطات <strong>عكس عقارب الساعة (Anticlockwise)</strong> ونقيس الزاوية مع عقارب الساعة من الضلع الخلفي للأمامي. مجموعها النظري: <code>Sum = 180° × (n - 2)</code>.</li>\n                    <li><strong>External Angles (الزوايا الخارجية):</strong> لما نسمي المحطات <strong>مع عقارب الساعة (Clockwise)</strong> ونقيس الزاوية مع عقارب الساعة من الضلع الخلفي للأمامي. مجموعها النظري: <code>Sum = 180° × (n + 2)</code>.</li>\n                    <li><em>مثال:</em> لمضلع خماسي (<code>n = 5</code>): مجموع الزوايا الداخلية = <code>540°</code>، ومجموع الخارجية = <code>900°</code>.</li>\n                </ul>\n                <p><strong>ثانياً: القواعد الثمانية لاختيار محطات المضلع (Practical Guidelines):</strong></p>\n                <ol>\n                    <li>أقل عدد ممكن من المحطات مع أطول أضلاع ممكنة.</li>\n                    <li>تبادل الرؤية بين كل محطتين متجاورتين (Adjacent stations inter-visible).</li>\n                    <li>عدم وجود عوائق على خطوط الرصد.</li>\n                    <li><strong>تجنب الزوايا الحادة (Avoid acute traverse angles)</strong> لأنها تضعف دقة الحل الهندسي.</li>\n                    <li>أرض ثابتة وآمنة لوقوف الجهاز.</li>\n                    <li>تثبيت النقاط بعلامات دائمة (بوية أو مسمار صلب) تتحمل المرور والإنشاءات.</li>\n                    <li>ربط المضلع بنقاط معلومة قائمة للتحقق.</li>\n                    <li><strong>ألا يتقاطع المضلع مع نفسه (Must not cross itself)</strong>.</li>\n                </ol>\n                ", "key_terms": [["Internal Angles Sum", "180° × (n - 2) — ترقيم عكس عقارب الساعة"], ["External Angles Sum", "180° × (n + 2) — ترقيم مع عقارب الساعة"], ["Inter-visible", "متبادلة الرؤية (كل نقطة شايفة اللي قبلها واللي بعدها)"]]}, {"heading_en": "3. Angular Closing Error, Bearing Propagation & Bowditch/Transit Adjustment", "heading_ar": "خطأ القفل الزاوي، حساب الانحرافات، وخطأ القفل الخطي وضبط الإحداثيات", "content_ar": "\n                <p><strong>1. خطأ القفل الزاوي (Angular Closing Error):</strong></p>\n                <ul>\n                    <li><code>Error = Σ Observed Angles - 180°(n ± 2)</code></li>\n                    <li><strong>الخطأ المسموح به (Allowable Error):</strong> <code>Allowable = 3 × σ × √n</code> (حيث <code>σ</code> الانحراف المعياري للزاوية المرصودة، مثلاً <code>6''</code> أو <code>10''</code>).</li>\n                    <li><strong>التصحيح لكل زاوية:</strong> <code>Correction = -Error / n</code> (يُوزع بالتساوي على جميع الزوايا).</li>\n                </ul>\n                <p><strong>2. حساب الانحرافات الدائرية للأضلاع (Computing Bearings):</strong></p>\n                <ul>\n                    <li><code>Bearing of next line = Bearing of previous line + 180° + Adjusted Angle</code></li>\n                    <li>لو الناتج أكبر من <code>360°</code> نطرح <code>360°</code>، ولو سالب نجمع <code>360°</code>. للتحقق: نكمل لحد ما نحسب انحراف الضلع الأول تاني لازم يطلع نفس القيمة بالظبط.</li>\n                </ul>\n                <p><strong>3. المركبات الأفقية والخطأ الخطي (Rectangular Components & Linear Misclosure):</strong></p>\n                <ul>\n                    <li><code>ΔE = D sin θ</code> ، <code>ΔN = D cos θ</code></li>\n                    <li><code>eE = Σ ΔE</code> ، <code>eN = Σ ΔN</code> ، والخطأ الخطي الكلي: <code>e = √(eE² + eN²)</code></li>\n                    <li><strong>الخطأ النسبي (Relative Closing Error):</strong> <code>1 : (ΣD / e)</code></li>\n                    <li><strong>حدود القبول الهندسية:</strong> <code>1:5,000</code> (معظم الأعمال الهندسية)، <code>1:10,000</code> (تحكم المشاريع الكبرى)، <code>1:20,000</code> (المنشآت الضخمة ورصد التشوهات).</li>\n                </ul>\n                <p><strong>4. طرق توزيع خطأ الإحداثيات (Distributing Coordinate Error):</strong></p>\n                <ul>\n                    <li><strong>Bowditch (Compass) Rule (طريقة بوديتش):</strong> يوزع الخطأ بنسبة <strong>طول الضلع (Line length)</strong>:<br>\n                        <code>dE = -(eE / ΣD) × D</code> ، <code>dN = -(eN / ΣD) × D</code></li>\n                    <li><strong>Transit Rule (طريقة الترانزيت):</strong> يوزع الخطأ بنسبة <strong>قيمة المركبة (Size of component)</strong>:<br>\n                        <code>dE = -(eE / Σ|ΔE|) × |ΔE|</code> ، <code>dN = -(eN / Σ|ΔN|) × |ΔN|</code></li>\n                </ul>\n                <div class=\"example-box\">\n                    <strong>ملخص المثال المحلول في المحاضرة (مضلع خماسي ABCDEA):</strong><br>\n                    • مجموع الزوايا المرصودة = <code>539° 59' 30''</code>، النظري = <code>540°</code> ← الخطأ = <code>-30''</code>. المسموح (<code>σ=6''</code>) = <code>3×6×√5 ≈ 40''</code> (مقبول) ← التصحيح = <code>+6''</code> لكل زاوية.<br>\n                    • مجموع الأطوال <code>ΣD = 689.262 m</code>، <code>eE = +0.108 m</code>، <code>eN = -0.100 m</code> ← <code>e = √(0.108² + 0.100²) = 0.147 m</code> ← الدقة النسبية = <code>1 : 4,690</code> (أقل بشوية من 1:5000).<br>\n                    • تصحيح بوديتش للضلع AB (<code>155.743 m</code>): <code>dE = -(0.108/689.262)×155.743 = -0.025 m</code>، <code>dN = -(-0.100/689.262)×155.743 = +0.023 m</code>.\n                </div>\n                ", "key_terms": [["Relative Closing Error", "الخطأ النسبي للقفل = 1 : (مجموع الأطوال / الخطأ الخطي)"], ["Bowditch (Compass) Rule", "التصحيح يتناسب طردياً مع طول الضلع D"], ["Transit Rule", "التصحيح يتناسب طردياً مع قيمة المركبة |ΔE| أو |ΔN|"]]}]}, {"id": "lec9_err", "badge": "Module 3 • Lecture 9", "title_en": "Testing the Total Station & Errors in Angle Measurements", "title_ar": "المحاضرة التاسعة: معايرة التوتال ستيشن وأخطاء قياس الزوايا", "summary_ar": "دي من أهم المحاضرات في الامتحانات! بتشرح الشروط الهندسية الثلاثة اللي لازم تتحقق في أي تيودوليت أو توتال ستيشن، وإيه الخطأ اللي بيحصل لو كل شرط اختل، وقوانينهم، وإزاي نختبرهم ونظبطهم في الموقع بالترتيب الصح، وإيه الأخطاء اللي بتتلغي بالرصد في الوضعين (FL/FR) وإيه اللي مبتتلغيش.", "sections": [{"heading_en": "1. The Three Geometric Conditions & Testing Order", "heading_ar": "الشروط الهندسية الثلاثة والترتيب الإجباري لاختبارها", "content_ar": "\n                <p>أي جهاز تيودوليت أو توتال ستيشن لازم يحقق 3 شروط تعامد بالترتيب ده:</p>\n                <ol>\n                    <li><strong>Condition 1: Plate level axis ⊥ Vertical axis</strong> (محور ميزان التسوية الطولي عمودي على المحور الرأسي).<br>\n                    ← لو اختل: المحور الرأسي بيميل بزاوية <code>β</code> ← بينتج <strong>Non-verticality (Tilt) Error</strong>.</li>\n                    <li><strong>Condition 2: Line of sight ⊥ Horizontal axis</strong> (خط النظر عمودي على المحور الأفقي).<br>\n                    ← لو اختل: المنظار لما يتقلب بيرسم <strong>مخروط (Cone)</strong> بدل مستوى ← بينتج <strong>Collimation Error (γ₁)</strong>.</li>\n                    <li><strong>Condition 3: Horizontal axis ⊥ Vertical axis</strong> (المحور الأفقي عمودي على المحور الرأسي).<br>\n                    ← لو اختل: المنظار بيرسم <strong>مستوى مائل (Tilted plane)</strong> ← بينتج <strong>Trunnion / Horizontal Axis Error (γ₂)</strong>.</li>\n                </ol>\n                <p><strong>ترتيب الاختبار والضبط الإجباري:</strong> <code>Plate level (1) → Line of sight (2) → Horizontal axis (3)</code>.</p>\n                ", "key_terms": [["Sweeps a cone", "خط النظر يرسم مخروطاً عند اختلال شرط التعامد مع المحور الأفقي"], ["Sweeps a tilted plane", "المنظار يرسم مستوى مائلاً عند اختلال تعامد المحور الأفقي مع الرأسي"], ["Testing Order", "ميزان التسوية أولاً ← خط النظر ثانياً ← المحور الأفقي ثالثاً"]]}, {"heading_en": "2. Detailed Formulas & Field Adjustment Tests for the 3 Errors", "heading_ar": "قوانين الأخطاء الثلاثة واختبارات ضبطها في الموقع", "content_ar": "\n                <p><strong>أولاً: خطأ ميل المحور الرأسي — Vertical-Axis Tilt Error (β):</strong></p>\n                <ul>\n                    <li><strong>القانون:</strong> <code>Δ = β tan V</code> (وللانخفاض <code>Δ = -β tan V</code>). بيساوي <strong>صفر</strong> عند <code>V = 0°</code>، وبيزيد مع الأرصاد الحادة.</li>\n                    <li><strong>تأثيره في FL و FR:</strong> النقطة بتقع في <strong>موضع واحد (One position)</strong> في الوضعين، يعني <code>FL - FR = 180°</code> برضه! وبالتالي <strong>لا يُلغى بمتوسط الوضعين (NOT removed by averaging faces)</strong>.</li>\n                    <li><strong>عند مدّ خط مستقيم (Line extension):</strong> الزاوية = <code>180° + β tan V₁ + β tan V₂</code>.</li>\n                    <li><strong>اختبار 1 (Plate Level Test):</strong> نظبط الفقاعة في النص بمسامير التسوية ← نلف الجهاز <code>180°</code> أفقياً ← لو الفقاعة انحرفت بمقدار <code>x = 2 dα</code>، نرجّع <strong>نصف الانحراف (x/2) بمسامير ضبط ميزان التسوية (Capstan screws)</strong> و<strong>النصف التاني (x/2) بمسامير التسوية (Foot screws)</strong>.</li>\n                </ul>\n                <p><strong>ثانياً: خطأ عدم تعامد خط النظر — Collimation Error (γ₁):</strong></p>\n                <ul>\n                    <li><strong>القانون:</strong> <code>Δ₁ = γ₁ sec V</code> ، ويكون <code>|FL - FR| = 180° ± 2Δ₁</code>.</li>\n                    <li><strong>خصائصه:</strong> عند الأفق (<code>V = 0°</code>) يكون <code>Δ₁ = γ₁</code> (أقل قيمة، <strong>لا يساوي صفر أبداً</strong>). النقطة تقع في <strong>موضعين (Two positions)</strong>. <strong>لا يؤثر على الزوايا الرأسية (None on vertical angles)</strong>. <strong>يُلغى تماماً بمتوسط FL و FR</strong>.</li>\n                    <li><strong>عند مدّ خط مستقيم:</strong> الزاوية = <code>180° + γ₁ sec V₁ + γ₁ sec V₂</code>.</li>\n                    <li><strong>اختبار 2 (هدف أفقي V ≈ 0°):</strong>\n                        <ul>\n                            <li><em>الطريقة الحديثة:</em> نرصد هدف أفقي في FL و FR، نحسب <code>Δ₁ = (|FL - FR| - 180°)/2</code>، نظبط القراءة الصحيحة بمسمار الحركة البطيئة، ونحرك حامل الشعرات أفقياً بمسامير الضبط لحد ما الشعرة الرأسية تنصّف الهدف. (مثال المحاضرة: <code>FL=209°42'12''</code>، <code>FR=29°41'40''</code> ← <code>Δ₁=16''</code> ← القراءة المصححة <code>209°41'56''</code>).</li>\n                            <li><em>الطريقة القديمة (200 م):</em> نحتل منتصف المسافة بين A (100م) و B (100م)، نوجه على A ونقلب المنظار لنعلم B، نغير الوضع ونوجه على A ونقلب لنعلم C فتكون المسافة <code>BC = 4Δc</code>، ننصف BC عند D ونعلم E على بعد <code>BC/4</code> من C، ونحرك الشعرة الرأسية لتنطبق على E.</li>\n                        </ul>\n                    </li>\n                </ul>\n                <p><strong>ثالثاً: خطأ المحور الأفقي — Trunnion / Horizontal Axis Error (γ₂):</strong></p>\n                <ul>\n                    <li><strong>القانون:</strong> <code>Δ₂ = γ₂ tan V</code> ، ويكون <code>|FL - FR| = 180° ± 2Δ₂</code>.</li>\n                    <li><strong>خصائصه:</strong> يساوي <strong>صفر عند V = 0°</strong> (لذلك يجب الاختبار على <strong>هدف مرتفع بزاوية حادة Steeply elevated target</strong>!). النقطة تقع في <strong>موضعين</strong>. يؤثر على الزوايا الأفقية والرأسية. <strong>يُلغى بمتوسط FL و FR</strong>.</li>\n                    <li><strong>عند مدّ خط مستقيم:</strong> الزاوية = <code>180° + γ₂ tan V₁ + γ₂ tan V₂</code>.</li>\n                    <li><strong>اختبار 3 (هدف مرتفع):</strong> <em>الطريقة الحديثة:</em> نرصد نقطة مرتفعة في FL و FR (مثال: <code>FL=110°25'20''</code>، <code>FR=290°26'00''</code> ← <code>Δ₂=20''</code> ← المصحح <code>110°25'40''</code>). <em>الطريقة القديمة:</em> نقف على بعد 50م من حائط رأسي، نرصد نقطة عالية وننزل بمسطرة أفقية أسفل الحائط نسجل P في FL و P' في FR، ننصف PP' ونضبط المحور الأفقي.</li>\n                </ul>\n                ", "key_terms": [["Δ = β tan V", "خطأ ميل المحور الرأسي — لا يُلغى بمتوسط FL و FR"], ["Δ₁ = γ₁ sec V", "خطأ خط النظر — لا يساوي صفر عند V=0، ولا يؤثر على الزوايا الرأسية"], ["Δ₂ = γ₂ tan V", "خطأ المحور الأفقي — يساوي صفر عند V=0، ويُختبر على هدف مرتفع"]]}, {"heading_en": "3. Master Comparison Table of the Three Instrument Errors", "heading_ar": "جدول المقارنة الشامل بين الأخطاء الثلاثة (سؤال امتحان مضمون)", "content_ar": "\n                <div class=\"table-wrap\">\n                    <table>\n                        <thead>\n                            <tr>\n                                <th>Comparison Item (وجه المقارنة)</th>\n                                <th>Vertical Axis Tilt (β)</th>\n                                <th>Line of Sight / Collimation (γ₁)</th>\n                                <th>Horizontal / Trunnion Axis (γ₂)</th>\n                            </tr>\n                        </thead>\n                        <tbody>\n                            <tr>\n                                <td><strong>Positions in FL / FR</strong></td>\n                                <td>One (موضع واحد)</td>\n                                <td>Two (موضعان)</td>\n                                <td>Two (موضعان)</td>\n                            </tr>\n                            <tr>\n                                <td><strong>FL - FR Difference</strong></td>\n                                <td><code>180°</code></td>\n                                <td><code>180° ± 2Δ₁</code></td>\n                                <td><code>180° ± 2Δ₂</code></td>\n                            </tr>\n                            <tr>\n                                <td><strong>Horizontal Direction Error</strong></td>\n                                <td><code>Δ = β tan V</code></td>\n                                <td><code>Δ₁ = γ₁ sec V</code></td>\n                                <td><code>Δ₂ = γ₂ tan V</code></td>\n                            </tr>\n                            <tr>\n                                <td><strong>Effect on Vertical Angles</strong></td>\n                                <td>Yes (يؤثر)</td>\n                                <td><strong>None (لا يؤثر إطلاقاً)</strong></td>\n                                <td>Yes (يؤثر)</td>\n                            </tr>\n                            <tr>\n                                <td><strong>Error at Horizontal Sight (V = 0)</strong></td>\n                                <td>Zero (صفر)</td>\n                                <td><strong>γ₁ (أقل قيمة، لا يساوي صفر)</strong></td>\n                                <td>Zero (صفر)</td>\n                            </tr>\n                            <tr>\n                                <td><strong>Removed by FL / FR Mean?</strong></td>\n                                <td><strong>No (لا يُلغى)</strong></td>\n                                <td><strong>Yes (يُلغى)</strong></td>\n                                <td><strong>Yes (يُلغى)</strong></td>\n                            </tr>\n                            <tr>\n                                <td><strong>Angle at Line Extension</strong></td>\n                                <td><code>180° + β tan V₁ + β tan V₂</code></td>\n                                <td><code>180° + γ₁ sec V₁ + γ₁ sec V₂</code></td>\n                                <td><code>180° + γ₂ tan V₁ + γ₂ tan V₂</code></td>\n                            </tr>\n                        </tbody>\n                    </table>\n                </div>\n                ", "key_terms": [["Line Extension Error", "خطأ مدّ خط مستقيم (180° + خطأ الرصدة الأولى + خطأ الرصدة الثانية)"]]}]}, {"id": "lec10_ts", "badge": "Module 4 • Week 10 (Part 1)", "title_en": "Total Station: Parts, Reference Norths, Bearings, Orientation & Reduced Levels", "title_ar": "الأسبوع العاشر (الجزء الأول): التوتال ستيشن، اتجاهات الشمال، الانحرافات، ربط الجهاز، والمناسيب", "summary_ar": "في الجزء ده بندخل في الشغل العملي للتوتال ستيشن: مكوناته الـ 10 وبرامجه الداخلية الـ 8، الفرق بين الشمال الحقيقي والمغناطيسي والشبكي، الانحراف الدائري والربعي، إزاي نعمل ربط (Orientation) للجهاز على نقطة خلفية، وحساب المناسيب (Reduced Levels) والإحداثيات ثلاثية الأبعاد.", "sections": [{"heading_en": "1. Components, 10 Physical Parts & 8 On-Board Programs", "heading_ar": "مكونات التوتال ستيشن وبرامجه الحسابية الداخلية", "content_ar": "\n                <p><strong>الأجزاء العشرة الرئيسية (10 Parts of a Total Station):</strong>\n                (1) Rotating surveying telescope، (2) Angle measurement system، (3) EDM unit، (4) Keyboard & LCD display، (5) Tangent screws، (6) Optical or laser plummet، (7) Battery، (8) Tribrach، (9) Microprocessor & data storage، (10) Communication port.</p>\n                <p><strong>البرامج الحسابية الثمانية في المعالج (8 Microprocessor Functions):</strong></p>\n                <ul>\n                    <li><strong>Remote Elevation (REM):</strong> حساب ارتفاع نقطة يصعب الوصول إليها (زي قمة برج أو سلك كهرباء) فوق العاكس.</li>\n                    <li><strong>Missing Distance (MLM):</strong> حساب المسافة الأفقية والمائلة وفرق المنسوب بين نقطتين مرصودتين من غير ما نقف عند واحدة فيهم.</li>\n                    <li><strong>Coordinates of Points:</strong> حساب <code>(E, N, RL)</code> لأي نقطة مرصودة.</li>\n                    <li><strong>Setting Out:</strong> توقيع النقاط والخطوط في الطبيعة بمعلومية إحداثياتها.</li>\n                    <li><strong>Resection (التقاطع العكسي):</strong> حساب إحداثيات وقفة الجهاز المجهولة عن طريق رصد نقطتين معلومتين أو أكثر.</li>\n                    <li><strong>Area within a Boundary:</strong> حساب مساحة قطعة أرض من إحداثيات حدودها.</li>\n                    <li><strong>Cut or Fill Depth:</strong> حساب عمق الحفر أو الردم مقارنة بمنسوب تصميمي.</li>\n                    <li><strong>Centre of a Circular Area:</strong> إيجاد مركز دائرة من رصد نقاط على محيطها.</li>\n                </ul>\n                ", "key_terms": [["Remote Elevation", "حساب ارتفاع هدف غير قابل للوصول"], ["Missing Distance", "حساب المسافة بين نقطتين مرصودتين بدون احتلالهما"], ["Resection", "تعيين إحداثيات محطة الوقوف المجهولة برصد نقط معلومة"]]}, {"heading_en": "2. Reference Meridians (Norths), Bearings & Coordinate Conversions", "heading_ar": "اتجاهات الشمال المرجعية، الانحرافات، وتحويل الإحداثيات", "content_ar": "\n                <p><strong>أولاً: أنواع الشمال الأربعة (Reference Meridians):</strong></p>\n                <ul>\n                    <li><strong>True North (الشمال الحقيقي/الجغرافي):</strong> يمر بالقطبين الجغرافيين للأرض؛ يتغير اتجاهه من نقطة لأخرى بسبب تقارب خطوط الطول (Convergence).</li>\n                    <li><strong>Magnetic North (الشمال المغناطيسي):</strong> اتجاه الإبرة المغناطيسية؛ يتغير مع التاريخ والوقت والمكان (<strong>غير موصى به</strong>).</li>\n                    <li><strong>Grid North (الشمال الشبكي/التربيعي):</strong> اتجاه خط الطول المركزي لنظام الإسقاط (Central meridian)؛ وهو <strong>المستخدم أساساً في المشاريع الهندسية والإنشائية (Mainly used for construction projects)</strong>.</li>\n                    <li><strong>Arbitrary Meridian (الشمال الافتراضي):</strong> اتجاه يُفرض لمشروع صغير مستقل (غير موصى به).</li>\n                </ul>\n                <p><strong>ثانياً: الانحراف الدائري الكامل والانحراف المختصر (WCB vs. QB):</strong></p>\n                <ul>\n                    <li><strong>Whole-Circle Bearing (WCB):</strong> يُقاس <strong>مع عقارب الساعة من الشمال الشبكي (Grid North)</strong> في المدى <code>0° ≤ θ ≤ 360°</code>. (بينما <strong>Azimuth</strong> يُقاس من <strong>True North</strong>).</li>\n                    <li><strong>Forward & Back Bearing:</strong> <code>FB = BB ± 180°</code> ، ودايماً <code>BB(AB) = FB(BA)</code>.</li>\n                    <li><strong>Quadrant Bearing (QB):</strong> الزاوية الحادة (<code>0°</code> إلى <code>90°</code>) المقاسة من الشمال (N) أو الجنوب (S) ناحية الشرق (E) أو الغرب (W)، مثل <code>N 47° 13' W</code>.</li>\n                </ul>\n                <p><strong>ثالثاً: التحويل بين الإحداثيات القطبية والمتعامدة:</strong></p>\n                <ul>\n                    <li><strong>Polar to Plane:</strong> <code>ΔE = d sin θ</code> ، <code>ΔN = d cos θ</code></li>\n                    <li><strong>Plane to Polar:</strong> <code>d = √(ΔE² + ΔN²)</code> ، <code>QB = tan⁻¹(|ΔE| / |ΔN|)</code></li>\n                    <li><strong>تحديد الربع من إشارات (ΔE, ΔN):</strong><br>\n                        الربع الأول <code>(+, +)</code>: <code>FB = QB</code> | الربع الثاني <code>(+, -)</code>: <code>FB = 180° - QB</code><br>\n                        الربع الثالث <code>(-, -)</code>: <code>FB = 180° + QB</code> | الربع الرابع <code>(-, +)</code>: <code>FB = 360° - QB</code></li>\n                </ul>\n                ", "key_terms": [["Grid North", "الشمال الشبكي — المستخدم رئيسياً في المشاريع الإنشائية"], ["Whole-Circle Bearing", "الانحراف الدائري من الشمال الشبكي (0° إلى 360°)"], ["Quadrant Bearing (QB)", "الانحراف الربعي المختصر (زاوية حادة من N أو S)"]]}, {"heading_en": "3. Instrument Orientation, Reduced Levels (RL) & 3D Coordinates", "heading_ar": "توجيه (ربط) التوتال ستيشن، وحساب المناسيب والإحداثيات ثلاثية الأبعاد", "content_ar": "\n                <p><strong>خطوات ربط الجهاز (Orientation Procedure):</strong></p>\n                <ol>\n                    <li>نحتل محطة الوقوف المعلومة <code>A</code>.</li>\n                    <li>نوجه المنظار على النقطة الخلفية المعلومة <code>B (Backsight)</code>.</li>\n                    <li>ندخل قراءة الدائرة الأفقية لتساوي الانحراف الأمامي المحسوب <code>FB(AB)</code>.</li>\n                </ol>\n                <div class=\"example-box\">\n                    <strong>مثال الربط (Orientation Example):</strong><br>\n                    <code>A = (800 E, 1100 N)</code> ، <code>B = (956.22 E, 825.45 N)</code>.<br>\n                    • <code>ΔE = 956.22 - 800 = +156.22 m</code> ، <code>ΔN = 825.45 - 1100 = -274.55 m</code> ← إشارات <code>(+, -)</code> يعني الربع الثاني.<br>\n                    • <code>QB = tan⁻¹(156.22 / 274.55) = S 29° 38' 24'' E</code> ← <code>FB(AB) = 180° - 29°38'24'' = 150° 21' 36''</code>.\n                </div>\n                <p><strong>قوانين الإحداثيات ثلاثية الأبعاد والمناسيب (3D Coordinates & Reduced Levels):</strong></p>\n                <ul>\n                    <li>المسافة الأفقية: <code>D = S cos V</code></li>\n                    <li>الإحداثي الشرقي: <code>E = E_A + S cos V sin FB</code></li>\n                    <li>الإحداثي الشمالي: <code>N = N_A + S cos V cos FB</code></li>\n                    <li>المنسوب (Reduced Level): <code>RL_B = RL_A + h_i + S sin V - h_r</code> (حيث <code>h_i</code> ارتفاع الجهاز، <code>h_r</code> ارتفاع العاكس).</li>\n                </ul>\n                <p><strong>شروط دقة المناسيب بالتوتال ستيشن:</strong> لا يُنصح بها لنقاط التحكم الرأسية أو الأسطح الصلبة (أسفلت/خرسانة) بسبب أخطاء الانكسار الجوي (Refraction) وتكور الأرض (Curvature) ودقة الزاوية الرأسية. يجب أن تكون المسافة <strong>أقل من 200 متر (Under 200 m)</strong> ويفضل الرصد المتبادل (من A لـ B ومن B لـ A) وأخذ المتوسط.</p>\n                ", "key_terms": [["Orientation", "ربط الجهاز بضبط الدائرة الأفقية على الانحراف المعلوم للنقطة الخلفية"], ["RL_B = RL_A + hi + S sin V - hr", "معادلة حساب المنسوب المثلثي بالتوتال ستيشن"], ["Under 200 m", "الحد الأقصى الموصى به للمسافة عند حساب المناسيب بالتوتال ستيشن"]]}]}, {"id": "lec10_edm", "badge": "Module 5 • Week 10 (Part 2)", "title_en": "Electronic Distance Measurement (EDM) & Reductions", "title_ar": "الأسبوع العاشر (الجزء الثاني): القياس الإلكتروني للمسافات (EDM) وتصحيحاتها الستة", "summary_ar": "هنا بنفهم إزاي وحدة الـ EDM بتقيس المسافة بالموجات الكهرومغناطيسية (فرق الطور Phase measurement)، إزاي نحسب دقة الجهاز من مواصفاته ±(mm + ppm)، وإزاي نحول المسافة المائلة المقاسة في الطبيعة لمسافة شبكية على الخريطة المصرية (ETM) في 6 خطوات بالترتيب الصارم.", "sections": [{"heading_en": "1. EDM Working Principle (Time-of-Flight vs. Phase) & Accuracy", "heading_ar": "فكرة عمل الـ EDM (فرق الطور) وحساب دقة القياس", "content_ar": "\n                <ul>\n                    <li><strong>المعادلة الأساسية:</strong> الإشارة بتروح من الجهاز للعاكس وترجع، فالمسار المقطوع هو <code>2S</code>:<br>\n                        <code>2S = V × Δt = (c / r) × Δt</code> (حيث <code>c</code> سرعة الضوء، <code>r</code> معامل انكسار الهواء ويعتمد على الحرارة والضغط).</li>\n                    <li><strong>لماذا نستخدم فرق الطور (Phase Measurement) بدل زمن الرحلة (Time of Flight)؟</strong><br>\n                        لأن قياس <code>1 mm</code> بزمن الرحلة يتطلب دقة زمنية <code>6.7 picoseconds</code> وده صعب عملياً. لذلك معظم الأجهزة تقيس عدد الأطوال الموجية الكاملة <code>n</code> زائد كسر الموجة <code>Δλ</code> من زاوية الطور <code>φ</code>:<br>\n                        <code>Δλ = (φ / 360°) × λ = (φ / 2π) × λ</code> ، والمسافة: <code>S = (nλ + Δλ) / 2</code>.</li>\n                    <li><strong>دقة الـ EDM (مواصفة ±(mm + ppm)):</strong><br>\n                        <code>E = √(E_i² + E_r² + E_c² + (ppm × D)²)</code> حيث <code>D</code> بالكيلومتر (km)، و <code>E_i, E_r</code> أخطاء التسامت للجهاز والعاكس.<br>\n                        <em>ملاحظة هامة:</em> المسافات القصيرة بتعاني من أسوأ دقة نسبية لأن الأخطاء الثابتة (<code>E_c, E_i, E_r</code>) لا تقل بقصر المسافة.</li>\n                </ul>\n                ", "key_terms": [["2S", "طول المسار الكلي ذهاباً وإياباً بين الجهاز والعاكس"], ["Phase Measurement", "قياس كسر الطول الموجي من زاوية فرق الطور φ"], ["ppm (parts per million)", "الخطأ النسبي المعتمد على طول المسافة (1 ppm = 1 mm لكل 1 km)"]]}, {"heading_en": "2. The 6 Sequential Distance Reduction Steps & ETM Belts of Egypt", "heading_ar": "الخطوات الستة المتتالية لتصحيح مسافة الـ EDM ونظام إسقاط مصر (ETM)", "content_ar": "\n                <p>لتصحيح المسافة المائلة المقاسة <code>S₁</code> وتحويلها لإحداثيات على الخريطة، نطبق 6 خطوات <strong>بالترتيب الإجباري</strong>:</p>\n                <ol>\n                    <li><strong>Step 1 — Prism Constant (ثابت العاكس P.C.):</strong><br>\n                        الضوء أبطأ داخل زجاج المنشور (<code>n = 1.5</code>، فالمسافة المكافئة <code>1.5 × 2t</code>) ونقطة الانعكاس لا تنطبق على محور التسامت.<br>\n                        <code>S₂ = S₁ + P.C.</code> (مثلاً ثابت عاكس SOKKIA = <code>-30 mm</code>).<br>\n                        <strong>معايرة ثابت العاكس حقلياً (Baseline A-B-C):</strong> نقيس <code>AB</code> و <code>BC</code> و <code>AC</code> على خط مستقيم ← <code>P.C. = AC - (AB + BC)</code>.</li>\n                    <li><strong>Step 2 — Temperature & Pressure Correction (تصحيح الحرارة والضغط T.P.C.):</strong> (الرطوبة تُهمل)<br>\n                        <code>T.P.C. (ppm) = 279.6 - (80 × P) / (273.2 + T)</code> (حيث <code>P</code> بالـ mm bar و <code>T</code> بالـ °C)<br>\n                        <code>S₃ = S₂ + (T.P.C. × 10⁻⁶) × S₂</code></li>\n                    <li><strong>Step 3 — Slope Correction (تصحيح الميل):</strong><br>\n                        <code>D₁ = S₃ cos V</code> (أو <code>D₁ = S₃ sin Z</code> لو الزاوية سمتية).</li>\n                    <li><strong>Step 4 — Sea-Level / Geoidal Correction (تصحيح منسوب سطح البحر):</strong><br>\n                        <code>D₂ = D₁ - ((H_A + H_B) / (2R)) × D₁</code> (حيث <code>R = 6,370,000 m</code> نصف قطر الأرض).</li>\n                    <li><strong>Step 5 — Scale-Factor Correction (تصحيح معامل القياس S.F.):</strong><br>\n                        <code>D₃ = D₂ × S.F.</code><br>\n                        <strong>نظام الإحداثيات المصري ETM (Egyptian Transverse Mercator):</strong> إسقاط أسطواني مستعرض على إهليلجي هيلمرت (Helmert ellipsoid)، مقسم لـ 3 أحزمة:\n                        <ul>\n                            <li><strong>Purple Belt (الحزام البنفسجي):</strong> من <code>25°E</code> إلى <code>28°E</code> (خط الطول المركزي <code>27°E</code>).</li>\n                            <li><strong>Red Belt (الحزام الأحمر - يشمل القاهرة):</strong> من <code>28°E</code> إلى <code>32°E</code> (خط الطول المركزي <code>31°E</code>).</li>\n                            <li><strong>Blue Belt (الحزام الأزرق):</strong> من <code>32°E</code> إلى <code>37°E</code> (خط الطول المركزي <code>35°E</code>).</li>\n                        </ul>\n                        معامل القياس <code>S.F. = 1.000000</code> عند خط الطول المركزي و<strong>يزداد كلما ابتعدنا عنه</strong> (يصل لحوالي <code>1.0004</code> على بعد 190 كم).</li>\n                    <li><strong>Step 6 — Grid Coordinates (حساب الإحداثيات):</strong><br>\n                        <code>ΔE = D₃ sin Az</code> ، <code>ΔN = D₃ cos Az</code></li>\n                </ol>\n                <div class=\"example-box\">\n                    <strong>المثال المحلول الكامل من المحاضرة (Week 10 EDM):</strong><br>\n                    <code>S₁ = 8453.728 m</code>، <code>P.C. = -3 mm</code>، <code>T = 22°C</code>، <code>P = 1010 mm bar</code>، <code>V = 5° 22' 13''</code>، متوسط المنسوب <code>(H_A+H_B)/2 = 270 m</code>، <code>R = 6,375,000 m</code>، <code>S.F. = 1.0003</code>، <code>A = (686336.673, 972309.525)</code>، <code>Az = 212° 02' 12''</code>:<br>\n                    1) <code>S₂ = 8453.728 - 0.003 = 8453.725 m</code><br>\n                    2) <code>T.P.C. = 279.6 - (80×1010)/(273.2+22) = +5.887 ppm</code> ← <code>S₃ = 8453.725 × (1 + 5.887×10⁻⁶) = 8453.775 m</code><br>\n                    3) <code>D₁ = 8453.775 × cos(5°22'13'') = 8416.668 m</code><br>\n                    4) <code>D₂ = 8416.668 - (270 / 6375000) × 8416.668 = 8416.312 m</code> (في السلايد تقربت لـ 8416.668)<br>\n                    5) <code>D₃ = 8416.668 × 1.0003 = 8419.193 m</code><br>\n                    6) <code>ΔE = 8419.193 × sin(212°02'12'') = -4465.948 m</code> ← <code>E_B = 681870.725 m</code><br>\n                    <code>ΔN = 8419.193 × cos(212°02'12'') = -7137.163 m</code> ← <code>N_B = 965172.362 m</code>.\n                </div>\n                ", "key_terms": [["P.C. = AC - (AB + BC)", "معادلة إيجاد ثابت العاكس من خط قاعدة مقسم لجزئين"], ["ETM (Red, Purple, Blue Belts)", "نظام الإسقاط المصري المستعرض (القاهرة في الحزام الأحمر CM 31°E)"], ["Scale Factor (S.F.)", "يساوي 1.0 عند خط الطول المركزي ويزيد بالابتعاد عنه"]]}]}, {"id": "hw4", "badge": "Module 6 • Homework Assignment No. 4", "title_en": "Complete Step-by-Step Solution & Professor Style Analysis (Homework #4)", "title_ar": "حل الواجب الرابع (Homework #4) بالكامل بالخطوات + تحليل أسلوب الدكتور في الامتحان", "summary_ar": "حل نموذجي كامل لكل أسئلة الواجب الرابع (الـ 16 سؤال اختياري في Part A + جدول حسابات الدائرة الأفقية والرأسية في Part B) مع شرح سبب كل إجابة والتنبيه على خدع الدكتور في الامتحان.", "sections": [{"heading_en": "Part A — Complete Solutions to All 16 Multiple-Choice Questions", "heading_ar": "حل الجزء الأول (Part A): الأسئلة الاختيارية الـ 16 بالشرح والخطوات", "content_ar": "\n                <div class=\"hw-list\">\n                    <div class=\"hw-item\"><strong>Q1:</strong> What device is used to center a modern theodolite over a point? → <strong>Answer: (b) optical plummet</strong><br>\n                    <em>الشرح:</em> أجهزة التيودوليت الحديثة بتستخدم التسامت البصري (Optical plummet) بدل خيط الشاغول القديم (Plumb bob).</div>\n\n                    <div class=\"hw-item\"><strong>Q2:</strong> In the circular bubble figure (bubble is off toward the bottom-right side near leg B/C, specifically toward leg B), which leg should you adjust to center the bubble? → <strong>Answer: (b) B</strong><br>\n                    <em>الشرح:</em> قاعدة ميزان التسوية الدائري: الفقاعة دايماً بتروح ناحية الجزء العالي، فبنقصر الرجل اللي الفقاعة رايحة ناحيتها (أو نطول المقابلة) عشان ترجع للمركز. في الرسمة الفقاعة منحرفة ناحية الرجل B.</div>\n\n                    <div class=\"hw-item\"><strong>Q3:</strong> Centering is to: → <strong>Answer: (a) adjust vertical axis of theodolite to pass through occupied point</strong><br>\n                    <em>الشرح:</em> نص تعريف التسامت من المحاضرة 7: جعل المحور الرأسي يمر بالنقطة المحتلة.</div>\n\n                    <div class=\"hw-item\"><strong>Q4:</strong> Circular bubble for theodolite should be adjusted using: → <strong>Answer: (d) Tripod legs</strong><br>\n                    <em>الشرح:</em> ميزان التسوية الدائري يُضبط بأرجل الحامل (Tripod legs)، بينما الطولي يُضبط بمسامير التسوية (Foot screws).</div>\n\n                    <div class=\"hw-item\"><strong>Q5:</strong> Which of the following angles is not measured by Theodolite: → <strong>Answer: (c) slope angle</strong> (ملاحظة: في تصنيف المحاضرة 7، التيودوليت يقيس Horizontal و Vertical و Zenith angles؛ وكلمة slope angle غير مستخدمة كتسمية دائرة قياس).</div>\n\n                    <div class=\"hw-item\"><strong>Q6:</strong> Zenith angle is: → <strong>Answer: (c) measured from vertical line</strong><br>\n                    <em>الشرح:</em> الزاوية السمتية تُقاس من الخط الرأسي العلوي (Zenith).</div>\n\n                    <div class=\"hw-item\"><strong>Q7:</strong> A vertical angle is: → <strong>Answer: (c) measured up or down from the horizon</strong><br>\n                    <em>الشرح:</em> الزاوية الرأسية تُقاس لأعلى (+ve ارتفاع) أو لأسفل (-ve انخفاض) من المستوى الأفقي (Horizon).</div>\n\n                    <div class=\"hw-item\"><strong>Q8:</strong> After leveling the longitudinal bubble in two perpendicular positions, why check again after swinging 180°? → <strong>Answer: (b) To check the longitudinal bubble axis to be perpendicular to vertical axis</strong><br>\n                    <em>الشرح:</em> ده الاختبار الأول من المحاضرة 9 للتأكد من تعامد محور ميزان التسوية الطولي مع المحور الرأسي.</div>\n\n                    <div class=\"hw-item\"><strong>Q9:</strong> If FL zenith reading is <code>93° 21' 28''</code>, FR assuming no error is: → <strong>Answer: (c) 266° 38' 32''</strong><br>\n                    <em>الحساب:</em> بدون أخطاء لازم <code>FL + FR = 360°</code> ← <code>FR = 360° 00' 00'' - 93° 21' 28'' = 266° 38' 32''</code>.</div>\n\n                    <div class=\"hw-item\"><strong>Q10 (خدعة امتحان!):</strong> FL reading is <code>30° 25' 12''</code>, rotated clockwise to 2nd point reading <code>150° 30' 16''</code>. If rotated anticlockwise to the same 2nd point in FL, the reading is: → <strong>Answer: (a) 150° 30' 16''</strong><br>\n                    <em>الشرح:</em> الدائرة الأفقية ثابتة في مكانها! سواء لفيت المنظار مع عقارب الساعة أو عكس عقارب الساعة عشان ترصد نفس النقطة في نفس الوضع (FL)، المؤشر هيقف عند نفس التدريج على الدائرة!</div>\n\n                    <div class=\"hw-item\"><strong>Q11:</strong> <code>FL = 120° 25' 16''</code> and <code>FL - FR = 180° 01' 22''</code>, find FR: → <strong>Answer: (b) 300° 23' 54''</strong><br>\n                    <em>الحساب:</em> بما إن الفرق موجب <code>180° 01' 22''</code>، نضيف <code>360°</code> على FL عشان نطرح: <code>480° 25' 16'' - 180° 01' 22'' = 300° 23' 54''</code>. (تحقق: <code>300° 23' 54'' - 120° 25' 16'' = 179° 58' 38'' = 180° - 01' 22''</code>).</div>\n\n                    <div class=\"hw-item\"><strong>Q12:</strong> Same data as Q11 (<code>FL = 120° 25' 16''</code>, <code>|FL - FR| = 180° 01' 22''</code>), find corrected FL: → <strong>Answer: (c) 120° 24' 35''</strong><br>\n                    <em>الحساب:</em> ضعف الخطأ <code>2Δ = 01' 22'' = 82''</code> ← الخطأ <code>Δ = 41''</code> ← القراءة المصححة = <code>120° 25' 16'' - 00' 41'' = 120° 24' 35''</code>.</div>\n\n                    <div class=\"hw-item\"><strong>Q13:</strong> FL zenith reading = <code>91° 25' 16''</code> and <code>FL + FR = 360° 03' 22''</code>, find corrected FL: → <strong>Answer: (c) 91° 23' 35''</strong><br>\n                    <em>الحساب:</em> ضعف خطأ الصفر الرأسي <code>2e = +03' 22''</code> ← خطأ الصفر <code>e = +01' 41''</code> ← القراءة المصححة = <code>91° 25' 16'' - 01' 41'' = 91° 23' 35''</code>.</div>\n\n                    <div class=\"hw-item\"><strong>Q14:</strong> Sight Q = <code>245° 13' 41''</code>, turn clockwise angle <code>156° 06' 12''</code> to set R. Reading = ? → <strong>Answer: (d) 41° 19' 53''</strong><br>\n                    <em>الحساب:</em> <code>245° 13' 41'' + 156° 06' 12'' = 401° 19' 53'' - 360° = 41° 19' 53''</code>.</div>\n\n                    <div class=\"hw-item\"><strong>Q15:</strong> Reading of V and HZ respectively from the Direct Reading window diagram: → <strong>Answer: (c) 94° 22' 00'' & 238° 29' 00''</strong><br>\n                    <em>الشرح:</em> شباك V فوق (شرطة 94 واقفة عند 22 دقيقة) وشباك HZ تحت (شرطة 238 واقفة عند 29 دقيقة). انتبه للترتيب (V أولاً ثم HZ)!</div>\n\n                    <div class=\"hw-item\"><strong>Q16:</strong> Zenith readings: <code>1L = 91°14'26''</code>, <code>2L = 91°14'25''</code>, <code>1R = 268°45'28''</code>, <code>2R = 268°45'31''</code>. Best value for zenith angle? → <strong>Answer: (c) 91° 14' 28''</strong><br>\n                    <em>الحساب:</em><br>\n                    • متوسط FL = <code>(91°14'26'' + 91°14'25'') / 2 = 91° 14' 25.5''</code><br>\n                    • متوسط FR = <code>(268°45'28'' + 268°45'31'') / 2 = 268° 45' 29.5''</code> ← نحوله لزاوية سمتية: <code>360° - 268° 45' 29.5'' = 91° 14' 30.5''</code><br>\n                    • المتوسط النهائي = <code>(91° 14' 25.5'' + 91° 14' 30.5'') / 2 = 91° 14' 28''</code>.</div>\n                </div>\n                "}, {"heading_en": "Part B — Complete Tabular Solution (Horizontal & Vertical Circles)", "heading_ar": "حل الجزء الثاني (Part B): الجداول القياسية للدائرة الأفقية والرأسية", "content_ar": "\n                <p><strong>1. جدول الدائرة الأفقية (Horizontal Circle Table):</strong></p>\n                <div class=\"table-wrap\">\n                    <table>\n                        <thead>\n                            <tr>\n                                <th>Point</th>\n                                <th>Face Left (FL)</th>\n                                <th>Face Right (FR)</th>\n                                <th>Difference (FL - FR)</th>\n                                <th>Reduced Dir.</th>\n                                <th>Final Angle</th>\n                            </tr>\n                        </thead>\n                        <tbody>\n                            <tr>\n                                <td><strong>A</strong></td>\n                                <td><code>332° 28' 00''</code></td>\n                                <td><code>152° 32' 00''</code></td>\n                                <td><code>179° 56' 00''</code></td>\n                                <td><code>332° 30' 00''</code></td>\n                                <td rowspan=\"2\"><strong>∠AOB = 72° 44' 00''</strong><br><small>(45°14'00'' + 360° - 332°30'00'')</small></td>\n                            </tr>\n                            <tr>\n                                <td><strong>B</strong></td>\n                                <td><code>45° 16' 00''</code></td>\n                                <td><code>225° 12' 00''</code></td>\n                                <td><code>-179° 56' 00''</code><br><small>(أو 180° 04' 00'')</small></td>\n                                <td><code>45° 14' 00''</code></td>\n                            </tr>\n                        </tbody>\n                    </table>\n                </div>\n                <p><strong>2. جدول الدائرة الرأسية (Vertical Circle Table):</strong></p>\n                <div class=\"table-wrap\">\n                    <table>\n                        <thead>\n                            <tr>\n                                <th>Point</th>\n                                <th>Face Left (FL)</th>\n                                <th>Face Right (FR)</th>\n                                <th>Sum (FL + FR)</th>\n                                <th>Reduced FL (90° - FL)</th>\n                                <th>Reduced FR (FR - 270°)</th>\n                                <th>Final Angle</th>\n                            </tr>\n                        </thead>\n                        <tbody>\n                            <tr>\n                                <td><strong>A</strong></td>\n                                <td><code>89° 02' 00''</code></td>\n                                <td><code>271° 04' 00''</code></td>\n                                <td><code>360° 06' 00''</code></td>\n                                <td><code>+00° 58' 00''</code></td>\n                                <td><code>+01° 04' 00''</code></td>\n                                <td><strong>+01° 01' 00''</strong> (Elevation)</td>\n                            </tr>\n                            <tr>\n                                <td><strong>B</strong></td>\n                                <td><code>95° 07' 00''</code></td>\n                                <td><code>264° 59' 00''</code></td>\n                                <td><code>360° 06' 00''</code></td>\n                                <td><code>-05° 07' 00''</code></td>\n                                <td><code>-05° 01' 00''</code></td>\n                                <td><strong>-05° 04' 00''</strong> (Depression)</td>\n                            </tr>\n                        </tbody>\n                    </table>\n                </div>\n                "}]}], "commands": [{"word": "Define", "ar": "عرّف (اكتب التعريف الأكاديمي الدقيق في جملة أو اتنين)", "tip": "ابدأ باسم المصطلح + is + الوظيفة أو المستوى الهندسي."}, {"word": "State / List / Mention", "ar": "اذكر / عدّد (اكتب العناصر في نقط واضحة ومختصرة)", "tip": "استخدم ترقيم 1, 2, 3 واكتب الكلمات المفتاحية بوضوح."}, {"word": "Explain / Describe", "ar": "اشرح / صف الخطوات (اكتب الخطوات بالترتيب المنطقي)", "tip": "قسم الإجابة لخطوات مرقمة قصيرة وسهلة الحفظ."}, {"word": "Compare / Distinguish between", "ar": "قارن بين / فرّق بين", "tip": "اعمل جدول مقارنة من عمودين أو تلاتة (التعريف، القانون، الاستخدام)."}, {"word": "Give a reason / Why", "ar": "علل / اذكر السبب", "tip": "ابدأ بـ Because أو To + المصدر."}, {"word": "Compute / Calculate / Reduce", "ar": "احسب / اختصر القراءات", "tip": "اكتب القانون أولاً، ثم عوض بالأرقام، واكتب الوحدة (° ' '' أو m) في النهاية."}], "models": [{"topic": "Lecture 7 • Definitions", "q_en": "Define: Horizontal Angle, Vertical Angle, and Zenith Angle.", "a_en": "• Horizontal Angle: The angle measured in a horizontal plane between two vertical planes passing through the instrument station and two sighted points.\n• Vertical Angle (V): The angle measured in a vertical plane between the horizontal plane passing through the instrument and the line of sight (+ve for elevation, -ve for depression).\n• Zenith Angle (Z): The angle measured in a vertical plane downward from the vertical zenith line (0°) to the line of sight (V = 90° - Z).", "a_ar": "• الزاوية الأفقية: الزاوية المقاسة في المستوى الأفقي بين مستويين رأسيين يمران بالجهاز والنقطتين المرصودتين.\n• الزاوية الرأسية: الزاوية في المستوى الرأسي بين المستوى الأفقي وخط النظر (+ للارتفاع، - للانخفاض).\n• الزاوية السمتية: الزاوية في المستوى الرأسي المقاسة من الخط الرأسي العلوي (السمت) لخط النظر."}, {"topic": "Lecture 7 • Setup", "q_en": "Define Centering and explain how to level a theodolite using the circular and plate bubbles.", "a_en": "• Centering: Adjusting the vertical axis of the theodolite to pass directly through the occupied ground point using the optical plummet.\n• Leveling Procedure:\n  1. Center the circular bubble roughly using the tripod legs.\n  2. Align the plate bubble parallel to two foot screws and center it by rotating both screws in opposite directions.\n  3. Rotate the telescope 90° and center the plate bubble using the third foot screw only.", "a_ar": "• التسامت: جعل المحور الرأسي للجهاز يمر بالنقطة الأرضية المحتلة باستخدام التسامت البصري.\n• خطوات التسوية: (1) نظبط الفقاعة الدائرية بأرجل الحامل. (2) نوازي ميزان التسوية الطولي بمسمارين ونلفهم في اتجاهين متضادين. (3) نلف الجهاز 90° ونظبط الفقاعة بالمسمار الثالث فقط."}, {"topic": "Lecture 7 • Face Left & Right", "q_en": "Distinguish between Face Left (FL) and Face Right (FR) observations, and state why both faces are observed.", "a_en": "• Face Left (FL): The vertical circle is on the left side of the observer.\n• Face Right (FR): The vertical circle is on the right side of the observer.\n• Purpose: Taking the mean of FL and FR readings eliminates collimation error, trunnion (horizontal) axis error, and vertical index error.", "a_ar": "• الوضع المتياسر (FL): الدائرة الرأسية على يسار الراصد. • الوضع المتيامن (FR): الدائرة الرأسية على يمين الراصد.\n• الغرض: أخذ متوسط الوضعين يلغي خطأ خط النظر، وخطأ المحور الأفقي، وخطأ الصفر الرأسي."}, {"topic": "Week 9 • Traverse", "q_en": "What is a traverse, what is its main purpose, and how do Closed and Link traverses differ?", "a_en": "• Traverse: A series of connected survey lines whose lengths and directions are measured and converted into rectangular coordinates (E, N).\n• Purpose: To extend horizontal control from one or two known points across a project for detailing and setting out.\n• Closed Traverse: Starts and ends at the same station (closed loop); checks both internal/external angles and linear closure.\n• Link Traverse: Runs between two different known stations with known starting and ending bearings; checks computed end coordinates against known coordinates.", "a_ar": "• المضلع: سلسلة خطوط متصلة تُقاس أطوالها واتجاهاتها وتُحول لإحداثيات (E, N) لنقل نقاط التحكم الأفقية.\n• المضلع المقفول: يبدأ وينتهي عند نفس النقطة. • المضلع الموصل: يربط بين نقطتين معلومتين مختلفتين."}, {"topic": "Week 9 • Station Selection", "q_en": "List six practical guidelines for choosing good traverse stations.", "a_en": "1. Use the minimum number of stations with lines as long as possible.\n2. Ensure adjacent stations are inter-visible with no obstructions.\n3. Avoid acute traverse angles.\n4. Choose stable and safe ground for the instrument.\n5. Mark stations permanently with paint or a nail.\n6. Ensure the traverse does not cross itself.", "a_ar": "1. أقل عدد محطات وأطول أضلاع ممكنة. 2. تبادل الرؤية وعدم وجود عوائق. 3. تجنب الزوايا الحادة. 4. أرض ثابتة وآمنة. 5. تثبيت دائم ببوية أو مسمار. 6. عدم تقاطع المضلع مع نفسه."}, {"topic": "Lecture 9 • Instrument Conditions", "q_en": "State the three geometric conditions a total station/theodolite must satisfy, the error caused if each is violated, and the testing order.", "a_en": "1. Plate level axis ⊥ Vertical axis → Violation causes non-verticality (tilt) error (β).\n2. Line of sight ⊥ Horizontal axis → Violation causes collimation error (γ₁) (telescope sweeps a cone).\n3. Horizontal axis ⊥ Vertical axis → Violation causes trunnion axis error (γ₂) (telescope sweeps a tilted plane).\n• Mandatory Testing Order: (1) Plate level → (2) Line of sight → (3) Horizontal axis.", "a_ar": "1. محور ميزان التسوية عمودي على المحور الرأسي ← خطأ ميل المحور الرأسي (β).\n2. خط النظر عمودي على المحور الأفقي ← خطأ خط النظر (γ₁) ويرسم مخروطاً.\n3. المحور الأفقي عمودي على المحور الرأسي ← خطأ المحور الأفقي (γ₂) ويرسم مستوى مائلاً.\n• الترتيب: ميزان التسوية ثم خط النظر ثم المحور الأفقي."}, {"topic": "Lecture 9 • Give Reason", "q_en": "Give Reason: (a) Vertical-axis tilt error is NOT removed by FL/FR mean. (b) In the plate-level test, we correct half the deviation with capstan screws and half with foot screws.", "a_en": "(a) Because the vertical axis remains tilted in the same direction in both FL and FR, so the target appears at one position and FL - FR remains 180°.\n(b) Rotating the instrument 180° doubles the inclination error (x = 2 dα); correcting half (x/2) with capstan screws fixes the bubble axis, and the other half (x/2) with foot screws levels the vertical axis.", "a_ar": "(أ) لأن المحور الرأسي يظل مائلاً في نفس الاتجاه في الوضعين، فيقع الهدف في موضع واحد ويبقى الفرق 180°.\n(ب) لأن الدوران 180° يضاعف خطأ الميل (x = 2dα)، فنصحح النصف بمسامير الميزان والنصف الآخر بمسامير التسوية."}, {"topic": "Week 10 • Reference Norths", "q_en": "Distinguish between True North, Magnetic North, and Grid North, and state which is used in construction.", "a_en": "• True North: Direction passing through the Earth's geographic poles; varies from point to point due to meridian convergence.\n• Magnetic North: Direction of magnetic flux lines; varies with date, time, and location (not recommended).\n• Grid North: Direction of the central meridian of a projected coordinate system; mainly used for construction projects.", "a_ar": "• الشمال الحقيقي: يمر بالقطبين الجغرافيين ويتغير من مكان لآخر.\n• الشمال المغناطيسي: يتغير بالزمان والمكان (غير موصى به).\n• الشمال الشبكي: اتجاه خط الطول المركزي للإسقاط وهو المستخدم في المشاريع الإنشائية."}, {"topic": "Week 10 • Reduced Levels", "q_en": "List the main error sources and good practices when determining reduced levels (heights) using a total station.", "a_en": "• Error Sources: Atmospheric refraction, vertical collimation error, poor accuracy of vertical angle, and Earth curvature.\n• Good Practices: Keep sight distance under 200 m, observe reciprocally (B from A and A from B), average the two height differences, and avoid using total station heights for control points.", "a_ar": "• مصادر الخطأ: الانكسار الجوي، خطأ الصفر الرأسي، دقة الزاوية الرأسية، وتكور الأرض.\n• الممارسات الصحيحة: مسافة أقل من 200 متر، الرصد المتبادل من الطرفين وأخذ المتوسط، وعدم استخدامها لنقاط التحكم."}, {"topic": "Week 10 • EDM", "q_en": "Why do most EDM instruments use phase measurement instead of direct time-of-flight, and why do short lines have worse relative accuracy?", "a_en": "• Phase vs. Time-of-Flight: Resolving 1 mm by direct time-of-flight requires measuring time to 6.7 picoseconds, which is practically very difficult; phase measurement easily resolves fractional wavelengths.\n• Short Lines Accuracy: Constant (Ec) and centering (Ei, Er) errors do not shrink with distance, making the relative error largest on short lines.", "a_ar": "• قياس 1 مم بزمن الرحلة يتطلب دقة 6.7 بيكوثانية وده صعب عملياً، لذلك يُستخدم فرق الطور.\n• المسافات القصيرة دقتها النسبية أسوأ لأن الأخطاء الثابتة وأخطاء التسامت تظل ثابتة مهما قصرت المسافة."}], "flashcards": [{"cat": "Lec 7", "front": "Optical Plummet", "back_en": "Optical device built into the tribrach/alidade to center the vertical axis directly over the ground station.", "back_ar": "التسامت البصري: عدسة للرؤية لأسفل لضبط المحور الرأسي فوق النقطة الأرضية."}, {"cat": "Lec 7", "front": "Circular Bubble vs. Plate Bubble", "back_en": "Circular bubble: rough leveling via tripod legs.\nPlate bubble: fine leveling via foot screws.", "back_ar": "الفقاعة الدائرية تُضبط بأرجل الحامل، والفقاعة الطولية الدقيقة تُضبط بمسامير التسوية."}, {"cat": "Lec 7", "front": "Zenith Angle (Z) & Vertical Angle (V)", "back_en": "Z is measured from vertical zenith (0°); V is measured from horizontal (0°).\nFormula: V = 90° - Z", "back_ar": "الزاوية السمتية Z من الخط الرأسي، والرأسية V من الأفقي: V = 90° - Z."}, {"cat": "Lec 7", "front": "Face Left (FL) & Face Right (FR)", "back_en": "FL: vertical circle on observer's left.\nFR: vertical circle on observer's right.\nNo error: |FR - FL| = 180° (Hz), FL + FR = 360° (Vl).", "back_ar": "FL: الدائرة الرأسية يسار الراصد. FR: يمين الراصد. متوسطهما يلغي الأخطاء الآلية."}, {"cat": "Lec 7", "front": "Dual-Axis Compensation", "back_en": "Electronic tilt sensor correcting vertical-axis inclination both along line of sight and along trunnion axis.", "back_ar": "معوض ميل ثنائي المحور يصحح ميل الجهاز في اتجاه الرصد واتجاه المحور الأفقي."}, {"cat": "Lec 7", "front": "Three Assemblies of a Theodolite", "back_en": "1. Levelling head assembly\n2. Horizontal circle assembly\n3. Alidade assembly", "back_ar": "المجموعات الثلاث: قاعدة التسوية، مجموعة الدائرة الأفقية، ومجموعة الأليداد العلوية."}, {"cat": "Week 9", "front": "Closed Traverse vs. Link Traverse", "back_en": "Closed: starts & ends at same station.\nLink: connects two different known stations with known bearings.", "back_ar": "المقفل يبدأ وينتهي عند نفس النقطة؛ الموصل يربط بين نقطتين معلومتين مختلفتين."}, {"cat": "Week 9", "front": "Internal & External Angle Sums", "back_en": "Internal (anticlockwise naming): 180°(n - 2)\nExternal (clockwise naming): 180°(n + 2)", "back_ar": "مجموع الزوايا الداخلية = 180°(n-2) ، والخارجية = 180°(n+2)."}, {"cat": "Week 9", "front": "Allowable Angular Closing Error", "back_en": "Allowable = 3 × σ × √n\nCorrection per angle = -Error / n", "back_ar": "الخطأ الزاوي المسموح = 3σ√n ، ويُوزع التصحيح بالتساوي (-Error/n)."}, {"cat": "Week 9", "front": "Next Line Bearing Formula", "back_en": "Bearing(next) = Bearing(prev) + 180° + Adjusted Angle (± 360° if needed)", "back_ar": "انحراف الضلع التالي = انحراف السابق + 180° + الزاوية المصححة."}, {"cat": "Week 9", "front": "Relative Closing Error & Standards", "back_en": "e = √(eE² + eN²), Rel. Error = 1 : (ΣD / e)\nStandards: 1:5000 (general), 1:10000 (large), 1:20000 (major).", "back_ar": "الخطأ النسبي = 1 : (مجموع الأطوال / الخطأ الخطي). الحدود: 1:5000 و 1:10000 و 1:20000."}, {"cat": "Week 9", "front": "Bowditch (Compass) vs. Transit Rule", "back_en": "Bowditch: proportional to line length D.\nTransit: proportional to component size |ΔE|, |ΔN|.", "back_ar": "بوديتش يوزع الخطأ بنسبة طول الضلع D؛ الترانزيت يوزع بنسبة قيمة المركبة."}, {"cat": "Lec 9", "front": "Non-Verticality (Tilt) Error (β)", "back_en": "Δ = β tan V (0 at V=0).\nOne position in FL/FR (FL - FR = 180°). NOT removed by FL/FR mean!", "back_ar": "خطأ ميل المحور الرأسي Δ = β tan V — لا يُلغى بمتوسط الوضعين المتياسر والمتيامن!"}, {"cat": "Lec 9", "front": "Collimation Error (γ₁)", "back_en": "Line of sight not ⊥ horizontal axis (sweeps a cone).\nΔ₁ = γ₁ sec V (equals γ₁ at V=0, never 0). No effect on vertical angles. Removed by FL/FR mean.", "back_ar": "خطأ خط النظر Δ₁ = γ₁ sec V — يساوي γ₁ عند الأفق ولا يؤثر على الزوايا الرأسية."}, {"cat": "Lec 9", "front": "Trunnion Axis Error (γ₂)", "back_en": "Horizontal axis not ⊥ vertical axis (sweeps tilted plane).\nΔ₂ = γ₂ tan V (0 at V=0, test on steep sight). Removed by FL/FR mean.", "back_ar": "خطأ المحور الأفقي Δ₂ = γ₂ tan V — يساوي صفر عند الأفق ويُختبر على هدف مرتفع."}, {"cat": "Lec 9", "front": "Plate Level 180° Test Rule", "back_en": "Deviation x = 2 dα.\nCorrect HALF (x/2) with capstan screws and HALF (x/2) with foot screws.", "back_ar": "عند الدوران 180° يظهر ضعف الخطأ (x = 2dα)؛ نصحح النصف بمسامير الميزان والنصف بمسامير التسوية."}, {"cat": "Week 10 TS", "front": "Grid North vs. True North vs. Magnetic North", "back_en": "Grid North: central meridian of projection (used in construction).\nTrue North: geographic poles.\nMagnetic North: varies with time/place.", "back_ar": "الشمال الشبكي (Grid North) هو المستخدم في المشاريع الهندسية والإنشائية."}, {"cat": "Week 10 TS", "front": "Whole-Circle Bearing (WCB) vs. Quadrant Bearing (QB)", "back_en": "WCB: 0°–360° clockwise from Grid North.\nQB: 0°–90° acute angle from N or S toward E or W.", "back_ar": "WCB من 0° لـ 360° من الشمال؛ QB زاوية حادة من الشمال أو الجنوب."}, {"cat": "Week 10 TS", "front": "Total Station Orientation", "back_en": "Occupy known station A, sight known backsight B, set horizontal circle reading to FB(AB).", "back_ar": "الربط: نحتل A، نوجه على الخلفية B، ونضبط القراءة الأفقية على الانحراف الأمامي FB(AB)."}, {"cat": "Week 10 TS", "front": "Reduced Level Formula (Total Station)", "back_en": "RL_B = RL_A + h_i + S sin V - h_r\nKeep distance < 200 m and observe reciprocally.", "back_ar": "منسوب B = منسوب A + ارتفاع الجهاز + S sin V - ارتفاع العاكس (مسافة < 200 م)."}, {"cat": "Week 10 EDM", "front": "EDM Phase Measurement Formula", "back_en": "Δλ = (φ / 360°) λ , S = (nλ + Δλ) / 2\n2S = (c / r) Δt", "back_ar": "حساب المسافة بفرق الطور: S = (nλ + Δλ)/2 لأن قياس زمن الرحلة يتطلب دقة بيكوثانية."}, {"cat": "Week 10 EDM", "front": "EDM Accuracy Specification", "back_en": "E = √(Ei² + Er² + Ec² + (ppm × D)²), D in km.\nWorst relative accuracy on short lines.", "back_ar": "الخطأ الكلي للجذر التربيعي لمجموع مربعات أخطاء التسامت والثابت و (ppm × D)."}, {"cat": "Week 10 EDM", "front": "Prism Constant (P.C.) & Field Baseline", "back_en": "S₂ = S₁ + P.C. (SOKKIA = -30 mm).\nBaseline A-B-C: P.C. = AC - (AB + BC).", "back_ar": "ثابت العاكس يعوض بطء الضوء في الزجاج (n=1.5) ويُعاير حقلياً بمعادلة AC - (AB + BC)."}, {"cat": "Week 10 EDM", "front": "ETM Belts of Egypt", "back_en": "Egyptian Transverse Mercator on Helmert ellipsoid:\nPurple (25°-28°E, CM 27°), Red (28°-32°E, CM 31°, Cairo), Blue (32°-37°E, CM 35°).", "back_ar": "إسقاط مصر ETM: البنفسجي (27°)، الأحمر (31° - القاهرة)، الأزرق (35°)."}], "bank": [{"id": 1, "lec": "Lec 7", "type": "MCQ", "q": "What device is used to center a modern theodolite directly over a ground station?", "options": ["Alidade", "Optical plummet", "Plumb bob", "Horizontal circle"], "ans": 1, "exp_ar": "أجهزة التيودوليت الحديثة تستخدم التسامت البصري (Optical plummet) لضبط المحور الرأسي فوق النقطة الأرضية."}, {"id": 2, "lec": "Lec 7", "type": "MCQ", "q": "The circular bubble of a theodolite is centered during rough leveling using the:", "options": ["Foot screws", "Optical plummet", "Tribrach", "Tripod legs"], "ans": 3, "exp_ar": "ميزان التسوية الدائري (Circular bubble) يُضبط بأرجل الحامل (Tripod legs)، بينما الطولي يُضبط بمسامير التسوية."}, {"id": 3, "lec": "Lec 7", "type": "MCQ", "q": "A zenith angle (Z) is measured in the vertical plane:", "options": ["From north direction", "From the horizontal plane", "Downward from the vertical line (zenith)", "Between two vertical planes"], "ans": 2, "exp_ar": "الزاوية السمتية Z تُقاس من الخط الرأسي العلوي (Zenith = 0°) لحد خط النظر."}, {"id": 4, "lec": "Lec 7", "type": "MCQ", "q": "If the Face Left (FL) zenith reading for point B is 93° 21' 28'', the Face Right (FR) zenith reading assuming no error is:", "options": ["86° 38' 32''", "93° 21' 28''", "266° 38' 32''", "03° 21' 28''"], "ans": 2, "exp_ar": "بدون أخطاء يكون مجموع القراءتين الرأسيتين 360°، إذن: 360° - 93° 21' 28'' = 266° 38' 32''."}, {"id": 5, "lec": "Lec 7", "type": "MCQ", "q": "In Face Left, the horizontal reading to a target is 150° 30' 16'' when rotated clockwise. If the telescope is rotated anticlockwise to observe the same target in Face Left, the reading is:", "options": ["150° 30' 16''", "330° 30' 16''", "209° 29' 44''", "120° 05' 04''"], "ans": 0, "exp_ar": "خدعة امتحان! الدائرة الأفقية ثابتة، فلو رصدت نفس الهدف في نفس الوضع (FL) هتقرا نفس الرقم بالظبط 150° 30' 16''."}, {"id": 6, "lec": "Lec 7", "type": "MCQ", "q": "If FL horizontal reading is 120° 25' 16'' and |FL - FR| = 180° 01' 22'', what is the corrected FL reading?", "options": ["120° 25' 57''", "120° 24' 35''", "120° 26' 38''", "120° 23' 54''"], "ans": 1, "exp_ar": "ضعف الخطأ 2Δ = 01' 22'' = 82'' ← الخطأ Δ = 41'' ← القراءة المصححة = 120° 25' 16'' - 41'' = 120° 24' 35''."}, {"id": 7, "lec": "Lec 7", "type": "MCQ", "q": "You sight point Q and read 245° 13' 41''. You turn a clockwise angle of 156° 06' 12'' to set point R. What horizontal reading must you set?", "options": ["156° 06' 12''", "336° 06' 12''", "89° 07' 29''", "41° 19' 53''"], "ans": 3, "exp_ar": "نجمع الزاويتين: 245° 13' 41'' + 156° 06' 12'' = 401° 19' 53''، نطرح 360° فيكون الناتج 41° 19' 53''."}, {"id": 8, "lec": "Lec 7", "type": "MCQ", "q": "Which assembly of an opto-mechanical theodolite carries the vertical circle, telescope, and plate bubble?", "options": ["Levelling head assembly", "Tribrach assembly", "Alidade assembly", "Horizontal circle assembly"], "ans": 2, "exp_ar": "مجموعة الأليداد العلوية (Alidade assembly) تحمل الحوامل والدائرة الرأسية والمنظار وميزان التسوية الطولي."}, {"id": 9, "lec": "Lec 7", "type": "MCQ", "q": "In a digital theodolite reading system, light passing through binary-coded glass circles is converted into electrical current by a:", "options": ["Micrometer drum", "Photodetector array (photodiodes)", "Optical plummet", "Magnetic coil"], "ans": 1, "exp_ar": "مصفوفة الحساسات الضوئية (Photodetector array) تستقبل الضوء وتولد تياراً (1 أو 0) يحوله المعالج لدرجات."}, {"id": 10, "lec": "Lec 7", "type": "MCQ", "q": "Dual-axis compensation in a modern total station corrects for inclination of the vertical axis:", "options": ["Only along the line of sight", "Only when V = 0°", "Both along the pointing direction and along the trunnion axis", "Only during EDM distance measurement"], "ans": 2, "exp_ar": "معوض الميل ثنائي المحور يصحح الميل في اتجاه الرصد وفي اتجاه المحور الأفقي (Trunnion axis) لتجنب أخطاء الأرصاد الحادة."}, {"id": 11, "lec": "Lec 7", "type": "TF", "q": "True or False: In fine leveling with the plate bubble, after aligning with two foot screws, you rotate them in the same direction.", "options": ["True", "False"], "ans": 1, "exp_ar": "خطأ (False): يجب تدوير مسماري التسوية في اتجاهين متضادين (Opposite directions) معاً."}, {"id": 12, "lec": "Lec 7", "type": "TF", "q": "True or False: Averaging Face Left (FL) and Face Right (FR) readings eliminates collimation error and vertical index error.", "options": ["True", "False"], "ans": 0, "exp_ar": "صحيح (True): متوسط الوضعين يلغي خطأ خط النظر وخطأ المحور الأفقي وخطأ الصفر الرأسي."}, {"id": 13, "lec": "Lec 7", "type": "Subjective", "q": "Explain the two-position fine leveling procedure using the plate level bubble and three foot screws.", "model_en": "1. Position (a): Align the plate level bubble tube parallel to two foot screws and center the bubble by rotating both screws in opposite directions simultaneously.\n2. Position (b): Rotate the instrument 90° so the bubble tube aligns with the third foot screw, and center the bubble using the third foot screw only.", "exp_ar": "نوازي الميزان الطولي بمسمارين ونلفهم في اتجاهين متضادين حتى تتوسط الفقاعة، ثم نلف الجهاز 90° ونظبط الفقاعة بالمسمار الثالث فقط."}, {"id": 14, "lec": "Lec 7", "type": "Calculation", "q": "Given zenith readings: 1L = 91° 14' 26'', 2L = 91° 14' 25'', 1R = 268° 45' 28'', 2R = 268° 45' 31''. Compute the best value of the zenith angle.", "model_en": "Mean FL = (91°14'26'' + 91°14'25'') / 2 = 91° 14' 25.5''\nMean FR = (268°45'28'' + 268°45'31'') / 2 = 268° 45' 29.5'' → Zenith from FR = 360° - 268°45'29.5'' = 91° 14' 30.5''\nBest Zenith Angle = (91°14'25.5'' + 91°14'30.5'') / 2 = 91° 14' 28''", "exp_ar": "نحسب متوسط FL (91°14'25.5'') ومتوسط FR بعد طرحه من 360° (91°14'30.5'') ثم نأخذ متوسطهما فيكون 91° 14' 28''."}, {"id": 15, "lec": "Week 9 Traverse", "type": "MCQ", "q": "What is the primary purpose of conducting a traverse in surveying?", "options": ["Measure heights accurately", "Extend horizontal control with new known points", "Replace differential levelling", "Measure magnetic declination"], "ans": 1, "exp_ar": "الغرض الأساسي من المضلع هو مدّ ونقل نقاط التحكم الأفقية (Extend horizontal control) لتغطية المشروع."}, {"id": 16, "lec": "Week 9 Traverse", "type": "MCQ", "q": "What is the theoretical sum of internal angles of a closed traverse having 6 stations?", "options": ["540°", "720°", "900°", "1080°"], "ans": 1, "exp_ar": "مجموع الزوايا الداخلية = 180° × (n - 2) = 180° × (6 - 2) = 720°."}, {"id": 17, "lec": "Week 9 Traverse", "type": "MCQ", "q": "Five observed internal angles of a closed traverse sum to 540° 00' 25''. What is the correction per angle?", "options": ["+5''", "-5''", "-25''", "+25''"], "ans": 1, "exp_ar": "الخطأ = 540° 00' 25'' - 540° = +25'' ← التصحيح لكل زاوية = -25'' / 5 = -5''."}, {"id": 18, "lec": "Week 9 Traverse", "type": "MCQ", "q": "Calculate the allowable angular closing error for a 4-station traverse if the standard deviation σ = 6'':", "options": ["12''", "24''", "36''", "72''"], "ans": 2, "exp_ar": "الخطأ المسموح = 3 × σ × √n = 3 × 6 × √4 = 18 × 2 = 36''."}, {"id": 19, "lec": "Week 9 Traverse", "type": "MCQ", "q": "Which of the following is considered good practice when selecting traverse stations?", "options": ["Using acute angles", "Ensuring adjacent stations are inter-visible", "Allowing traverse lines to cross", "Using many very short lines"], "ans": 1, "exp_ar": "من شروط اختيار نقاط المضلع تبادل الرؤية بين النقاط المتجاورة وتجنب الزوايا الحادة وعدم تقاطع الأضلاع."}, {"id": 20, "lec": "Week 9 Traverse", "type": "MCQ", "q": "If the forward bearing of line BC is 40° and the adjusted angle at C is 100°, what is the forward bearing of CD?", "options": ["120°", "240°", "320°", "140°"], "ans": 2, "exp_ar": "Bearing(CD) = 40° + 180° + 100° = 320° (أو 40° + 100° - 180° = -40° + 360° = 320°)."}, {"id": 21, "lec": "Week 9 Traverse", "type": "MCQ", "q": "A survey line has a whole-circle bearing of 200°. What are the signs of ΔE and ΔN respectively?", "options": ["+, +", "-, -", "+, -", "-, +"], "ans": 1, "exp_ar": "الانحراف 200° يقع في الربع الثالث (بين 180° و 270°)، فتكون ΔE سالبة و ΔN سالبة (-, -)."}, {"id": 22, "lec": "Week 9 Traverse", "type": "MCQ", "q": "The Bowditch (Compass) method distributes coordinate closing errors in proportion to:", "options": ["Station number", "Line length (D)", "Angle size", "Component magnitude |ΔE|"], "ans": 1, "exp_ar": "طريقة بوديتش توزع الخطأ بنسبة طول كل ضلع إلى مجموع الأطوال (D / ΣD)، بينما الترانزيت توزع بنسبة المركبة."}, {"id": 23, "lec": "Week 9 Traverse", "type": "MCQ", "q": "Which type of traverse ends on an unknown point and therefore has no mathematical check?", "options": ["Closed traverse", "Link traverse", "Unclosed (open) traverse", "Loop traverse"], "ans": 2, "exp_ar": "المضلع المفتوح (Unclosed traverse) ينتهي عند نقطة مجهولة ولا يوجد له تحقيق."}, {"id": 24, "lec": "Week 9 Traverse", "type": "MCQ", "q": "What is the acceptable relative closing error standard for major works and deformation monitoring?", "options": ["1 in 1,000", "1 in 5,000", "1 in 10,000", "1 in 20,000"], "ans": 3, "exp_ar": "1:5000 للمشاريع العامة، 1:10000 للمشاريع الكبرى، و 1:20000 للمنشآت الضخمة ورصد التشوهات."}, {"id": 25, "lec": "Week 9 Traverse", "type": "TF", "q": "True or False: When traverse stations are named clockwise and angles are measured clockwise from the back station to the forward station, the theoretical sum equals 180°(n + 2).", "options": ["True", "False"], "ans": 0, "exp_ar": "صحيح (True): الترقيم مع عقارب الساعة يعطي زوايا خارجية مجموعها 180°(n + 2)."}, {"id": 26, "lec": "Week 9 Traverse", "type": "TF", "q": "True or False: The Transit rule distributes coordinate misclosures proportionally to line lengths.", "options": ["True", "False"], "ans": 1, "exp_ar": "خطأ (False): طريقة بوديتش هي التي توزع بنسبة طول الضلع، أما الترانزيت فتوزع بنسبة قيمة المركبة |ΔE| و |ΔN|."}, {"id": 27, "lec": "Week 9 Traverse", "type": "Subjective", "q": "Compare the Bowditch (Compass) rule and the Transit rule for adjusting traverse coordinate errors.", "model_en": "• Bowditch (Compass) Rule: Distributes coordinate closing errors proportionally to the length of each line:\n  dE = -(eE / ΣD) × D , dN = -(eN / ΣD) × D\n• Transit Rule: Distributes coordinate closing errors proportionally to the magnitude of each coordinate component:\n  dE = -(eE / Σ|ΔE|) × |ΔE| , dN = -(eN / Σ|ΔN|) × |ΔN|", "exp_ar": "طريقة بوديتش توزع الخطأ بنسبة طول الضلع D، وطريقة الترانزيت توزع الخطأ بنسبة قيمة المركبة |ΔE| و |ΔN|."}, {"id": 28, "lec": "Week 9 Traverse", "type": "Calculation", "q": "In a closed traverse with ΣD = 800 m, eE = +0.060 m and eN = -0.080 m. Find the total linear closing error (e), the relative error, and the Bowditch corrections (dE, dN) for a 200 m line.", "model_en": "• Linear error: e = √(0.060² + (-0.080)²) = 0.100 m\n• Relative closing error = 0.100 / 800 = 1 : 8,000 (better than 1:5,000, so acceptable)\n• Bowditch corrections for D = 200 m:\n  dE = -(0.060 / 800) × 200 = -0.015 m\n  dN = -(-0.080 / 800) × 200 = +0.020 m", "exp_ar": "الخطأ الكلي = 0.100 م، والخطأ النسبي = 1:8000 (مقبول)، وتصحيحات بوديتش للضلع 200 م هي dE = -0.015 م و dN = +0.020 م."}, {"id": 29, "lec": "Lec 9 Errors", "type": "MCQ", "q": "Which instrument error is NOT eliminated by measuring on both Face Left (FL) and Face Right (FR)?", "options": ["Collimation error", "Trunnion axis error", "Vertical-axis tilt error", "Vertical index error"], "ans": 2, "exp_ar": "خطأ ميل المحور الرأسي (Vertical-axis tilt β) لا يُلغى بمتوسط الوضعين لأن الهدف يقع في موضع واحد في FL و FR."}, {"id": 30, "lec": "Lec 9 Errors", "type": "MCQ", "q": "The horizontal direction error Δ = β tan V due to vertical-axis tilt is zero when:", "options": ["V = 90°", "V = 0°", "β = 90°", "Never"], "ans": 1, "exp_ar": "عند الرصد الأفقي V = 0° يكون tan(0°) = 0، فيصبح خطأ ميل المحور الرأسي صفراً."}, {"id": 31, "lec": "Lec 9 Errors", "type": "MCQ", "q": "In the line-of-sight (collimation) test, FL - FR = 180° 00' 48''. What is the collimation error Δ₁?", "options": ["48''", "24''", "12''", "96''"], "ans": 1, "exp_ar": "الفرق يساوي 180° + 2Δ₁ ← إذن 2Δ₁ = 48'' ← Δ₁ = 24''."}, {"id": 32, "lec": "Lec 9 Errors", "type": "MCQ", "q": "At a horizontal sight (V = 0°), the horizontal direction error caused by collimation error (γ₁) equals:", "options": ["Zero", "γ₁", "2γ₁", "γ₁ tan V"], "ans": 1, "exp_ar": "Δ₁ = γ₁ sec V، وعند V = 0° يكون sec(0°) = 1 فتكون Δ₁ = γ₁ (أقل قيمة لها ولا تساوي صفر أبداً)."}, {"id": 33, "lec": "Lec 9 Errors", "type": "MCQ", "q": "In the plate-level test, the bubble is 4 divisions off center after rotating 180°. How do you correct it?", "options": ["4 divisions with foot screws", "2 divisions with capstan screws and 2 with foot screws", "4 divisions with capstan screws", "1 division with each"], "ans": 1, "exp_ar": "الدوران 180° يضاعف الخطأ (x = 2dα)، فنرجع النصف (2) بمسامير ميزان التسوية والنصف (2) بمسامير التسوية."}, {"id": 34, "lec": "Lec 9 Errors", "type": "MCQ", "q": "To test the horizontal (trunnion) axis condition, the sighted target must be:", "options": ["Level with the instrument (V = 0°)", "Steeply elevated", "Exactly 200 m away", "On the ground below"], "ans": 1, "exp_ar": "لأن Δ₂ = γ₂ tan V تساوي صفر عند الأفق، فلازم نختبرها على هدف مرتفع بزاوية حادة (Steeply elevated)."}, {"id": 35, "lec": "Lec 9 Errors", "type": "MCQ", "q": "For a vertical-axis tilt β, the error Δ = β tan V at V = +30° and V = -30° has:", "options": ["The same sign", "Opposite signs and equal magnitude", "Zero value at both", "Different magnitudes"], "ans": 1, "exp_ar": "لأن tan(-30°) = -tan(+30°)، فالإشارة تنعكس بنفس المقدار."}, {"id": 36, "lec": "Lec 9 Errors", "type": "MCQ", "q": "What is the mandatory order for testing and adjusting the three geometric conditions of a theodolite?", "options": ["Line of sight → Horizontal axis → Plate level", "Horizontal axis → Plate level → Line of sight", "Plate level → Line of sight → Horizontal axis", "Line of sight → Plate level → Horizontal axis"], "ans": 2, "exp_ar": "الترتيب الإجباري: ميزان التسوية أولاً (Plate level) ثم خط النظر (Line of sight) ثم المحور الأفقي (Horizontal axis)."}, {"id": 37, "lec": "Lec 9 Errors", "type": "MCQ", "q": "When the line of sight is not perpendicular to the horizontal axis, plunging the telescope sweeps a:", "options": ["Vertical plane", "Tilted plane", "Cone", "Cylinder"], "ans": 2, "exp_ar": "خط النظر غير المتعامد مع المحور الأفقي يرسم مخروطاً (Cone) عند قلب المنظار."}, {"id": 38, "lec": "Lec 9 Errors", "type": "TF", "q": "True or False: Collimation error (γ₁) also changes the measured vertical angle.", "options": ["True", "False"], "ans": 1, "exp_ar": "خطأ (False): خطأ خط النظر (Collimation error) يؤثر على الاتجاهات الأفقية فقط ولا يؤثر إطلاقاً على الزوايا الرأسية."}, {"id": 39, "lec": "Lec 9 Errors", "type": "TF", "q": "True or False: When vertical-axis tilt (β) is present, the difference |FL - FR| still equals 180°.", "options": ["True", "False"], "ans": 0, "exp_ar": "صحيح (True): الهدف يقع في موضع واحد في الوضعين، فيظل الفرق بين FL و FR يساوي 180°."}, {"id": 40, "lec": "Lec 9 Errors", "type": "Subjective", "q": "State the formula for the error in extending a straight line (180° angle) due to: (a) vertical-axis tilt β, (b) collimation error γ₁, and (c) trunnion error γ₂.", "model_en": "• Vertical-axis tilt (β): Angle = 180° + β tan V₁ + β tan V₂\n• Collimation error (γ₁): Angle = 180° + γ₁ sec V₁ + γ₁ sec V₂\n• Trunnion axis error (γ₂): Angle = 180° + γ₂ tan V₁ + γ₂ tan V₂", "exp_ar": "قوانين مدّ خط مستقيم (زاوية 180°) عن طريق جمع خطأ الرصدة الأولى وخطأ الرصدة الثانية."}, {"id": 41, "lec": "Lec 9 Errors", "type": "Calculation", "q": "Calculate the horizontal direction error for: (1) β = 20'' at V = 45°, (2) γ₁ = 15'' at V = 60°, and (3) γ₂ = 10'' at V = 30°.", "model_en": "1. Δ = β tan V = 20'' × tan(45°) = 20''\n2. Δ₁ = γ₁ sec V = 15'' × sec(60°) = 15'' × 2 = 30''\n3. Δ₂ = γ₂ tan V = 10'' × tan(30°) = 5.77'' ≈ 5.8''", "exp_ar": "تطبيق مباشر في قوانين الأخطاء الثلاثة: Δ = 20'' ، Δ₁ = 30'' ، Δ₂ = 5.8''."}, {"id": 42, "lec": "Week 10 TS", "type": "MCQ", "q": "Which reference north direction is mainly used for engineering construction projects?", "options": ["Magnetic north", "True north", "Grid north", "Arbitrary north"], "ans": 2, "exp_ar": "الشمال الشبكي (Grid north) هو المستخدم رئيسياً في المشاريع الهندسية والإنشائية."}, {"id": 43, "lec": "Week 10 TS", "type": "MCQ", "q": "Whole-circle bearings are measured:", "options": ["Counter-clockwise from east", "Clockwise from grid north, 0° to 360°", "Clockwise from south, 0° to 180°", "From the nearest N-S axis, 0° to 90°"], "ans": 1, "exp_ar": "الانحراف الدائري الكامل يُقاس مع عقارب الساعة من الشمال الشبكي في المدى من 0° إلى 360°."}, {"id": 44, "lec": "Week 10 TS", "type": "MCQ", "q": "Forward and back bearings of a survey line always differ by:", "options": ["180°", "90°", "360°", "270°"], "ans": 0, "exp_ar": "الفرق بين الانحراف الأمامي والخلفي لأي ضلع يساوي 180° دائماً (FB = BB ± 180°)."}, {"id": 45, "lec": "Week 10 TS", "type": "MCQ", "q": "If ΔE is positive (+) and ΔN is negative (-), the forward bearing (FB) in terms of quadrant bearing (QB) is:", "options": ["QB", "180° + QB", "180° - QB", "360° - QB"], "ans": 2, "exp_ar": "إشارات (+, -) تعني الربع الثاني، وفيه يكون الانحراف الدائري FB = 180° - QB."}, {"id": 46, "lec": "Week 10 TS", "type": "MCQ", "q": "The correct formula for computing the reduced level of point B observed from station A using a total station is:", "options": ["RL_A + S cos V", "RL_A + h_i + S sin V - h_r", "RL_A - h_i + h_r", "RL_A + h_r - h_i + S sin V"], "ans": 1, "exp_ar": "منسوب B = منسوب A + ارتفاع الجهاز hi + S sin V - ارتفاع العاكس hr."}, {"id": 47, "lec": "Week 10 TS", "type": "MCQ", "q": "When determining reduced levels with a total station, the sight distance should be kept less than:", "options": ["200 m", "20 m", "2 km", "500 m"], "ans": 0, "exp_ar": "لتقليل أخطاء الانكسار وتكور الأرض، يجب ألا تزيد المسافة عن 200 متر مع الرصد المتبادل."}, {"id": 48, "lec": "Week 10 TS", "type": "MCQ", "q": "Which on-board total station program calculates the height of an inaccessible point above the prism?", "options": ["Resection", "Missing distance", "Remote elevation", "Setting out"], "ans": 2, "exp_ar": "برنامج Remote elevation يحسب ارتفاع نقطة عالية لا يمكن وضع العاكس عليها."}, {"id": 49, "lec": "Week 10 TS", "type": "MCQ", "q": "Which on-board total station program determines the coordinates of the occupied instrument station by observing known points?", "options": ["Resection", "Remote elevation", "Area within boundary", "Cut or fill depth"], "ans": 0, "exp_ar": "برنامج التقاطع العكسي (Resection) يحسب إحداثيات وقفة الجهاز المجهولة برصد نقطتين معلومتين أو أكثر."}, {"id": 50, "lec": "Week 10 TS", "type": "MCQ", "q": "If the forward bearing of AB is 47° 30', what is the quadrant bearing of BA?", "options": ["N 47° 30' E", "S 47° 30' W", "S 42° 30' W", "N 47° 30' W"], "ans": 1, "exp_ar": "FB(BA) = BB(AB) = 47° 30' + 180° = 227° 30' (الربع الثالث) ← QB = 227° 30' - 180° = S 47° 30' W."}, {"id": 51, "lec": "Week 10 TS", "type": "TF", "q": "True or False: Total station trigonometric heights are recommended for high-precision vertical control points on concrete and asphalt.", "options": ["True", "False"], "ans": 1, "exp_ar": "خطأ (False): المحاضرة تنص صراحة على عدم التوصية بها لنقاط التحكم الرأسية أو الأسطح الصلبة كالخرسانة والأسفلت."}, {"id": 52, "lec": "Week 10 TS", "type": "Subjective", "q": "Outline the three-step field procedure to orient a total station at station A using backsight B.", "model_en": "1. Set up and level the total station over occupied station A.\n2. Rotate the telescope to sight and bisect backsight station B.\n3. Set the horizontal circle reading on the instrument to the computed forward bearing FB(AB).", "exp_ar": "نحتل المحطة A، نوجه المنظار على الخلفية B، ونضبط القراءة الأفقية على الانحراف الأمامي المحسوب FB(AB)."}, {"id": 53, "lec": "Week 10 TS", "type": "Calculation", "q": "Given A = (500, 500) and B = (620, 380). Compute the distance AB and forward bearing FB(AB).", "model_en": "• ΔE = 620 - 500 = +120 m , ΔN = 380 - 500 = -120 m → 2nd Quadrant (+, -)\n• Distance d = √(120² + (-120)²) = 169.706 m\n• QB = tan⁻¹(120 / 120) = 45° → FB(AB) = 180° - 45° = 135° 00' 00''", "exp_ar": "ΔE = +120 و ΔN = -120 (ربع تاني) ← المسافة = 169.706 م والانحراف = 135°."}, {"id": 54, "lec": "Week 10 TS", "type": "Calculation", "q": "Station A has RL_A = 50.000 m, h_i = 1.500 m, h_r = 1.800 m, slope distance S = 200.000 m, and vertical angle V = +2° 00' 00''. Find RL_B.", "model_en": "RL_B = RL_A + h_i + S sin V - h_r\nRL_B = 50.000 + 1.500 + 200.000 × sin(2°) - 1.800 = 50.000 + 1.500 + 6.980 - 1.800 = 56.680 m", "exp_ar": "بتطبيق معادلة المنسوب: 50 + 1.5 + 200 sin(2°) - 1.8 = 56.680 م."}, {"id": 55, "lec": "Week 10 EDM", "type": "MCQ", "q": "An EDM instrument determines distance from:", "options": ["The horizontal angle between two stations", "The height difference", "The travel time or phase shift of a returned signal", "Earth curvature only"], "ans": 2, "exp_ar": "الـ EDM يقيس المسافة من زمن الرحلة أو زاوية فرق الطور للإشارة المنعكسة من العاكس."}, {"id": 56, "lec": "Week 10 EDM", "type": "MCQ", "q": "The total path length traveled by the EDM signal between the instrument and reflector for a one-way distance S is:", "options": ["S", "S / 2", "2S", "4S"], "ans": 2, "exp_ar": "الإشارة تذهب للعاكس وترجع للجهاز، فالمسار المقطوع هو ضعف المسافة 2S."}, {"id": 57, "lec": "Week 10 EDM", "type": "MCQ", "q": "In EDM phase measurement, a phase angle φ = 180° corresponds to what fraction of a wavelength λ?", "options": ["1/4", "1/2", "3/4", "1"], "ans": 1, "exp_ar": "كسر الطول الموجي = φ / 360° = 180° / 360° = 1/2."}, {"id": 58, "lec": "Week 10 EDM", "type": "MCQ", "q": "Which part of the EDM accuracy specification ±(3 mm + 3 ppm) grows with measured distance?", "options": ["The ppm part", "The 3 mm constant part", "Neither", "Both equally"], "ans": 0, "exp_ar": "جزء الـ ppm (أجزاء في المليون) يضرب في المسافة D بالكيلومتر، أما الـ 3 mm فثابت."}, {"id": 59, "lec": "Week 10 EDM", "type": "MCQ", "q": "From a 3-point baseline A-B-C, the prism constant (P.C.) is calculated from:", "options": ["P.C. = AB + BC + AC", "P.C. = AB - BC", "P.C. = AC / 2", "P.C. = AC - (AB + BC)"], "ans": 3, "exp_ar": "لأن (AC + P.C.) = (AB + P.C.) + (BC + P.C.)، فينتج P.C. = AC - (AB + BC)."}, {"id": 60, "lec": "Week 10 EDM", "type": "MCQ", "q": "The atmospheric correction (T.P.C.) for an EDM measurement depends primarily on:", "options": ["Slope angle only", "Map scale factor", "Air pressure and temperature", "Prism color only"], "ans": 2, "exp_ar": "تصحيح الغلاف الجوي يعتمد على الضغط الجوي P ودرجة الحرارة T (وتُهمل الرطوبة)."}, {"id": 61, "lec": "Week 10 EDM", "type": "MCQ", "q": "In the Egyptian Transverse Mercator (ETM) projection, the scale factor (S.F.):", "options": ["Increases away from the central meridian", "Is always 1.0 everywhere", "Decreases away from the central meridian", "Depends on air temperature"], "ans": 0, "exp_ar": "معامل القياس في ETM يساوي 1.0000 عند خط الطول المركزي ويزداد بالابتعاد عنه."}, {"id": 62, "lec": "Week 10 EDM", "type": "MCQ", "q": "Cairo lies in which belt of the Egyptian Transverse Mercator (ETM) system?", "options": ["Purple Belt (CM 27°E)", "Red Belt (CM 31°E)", "Blue Belt (CM 35°E)", "Green Belt (CM 33°E)"], "ans": 1, "exp_ar": "القاهرة تقع في الحزام الأحمر (Red Belt) وخط طوله المركزي 31° شرقاً."}, {"id": 63, "lec": "Week 10 EDM", "type": "MCQ", "q": "What is the correct order of applying EDM distance reductions?", "options": ["Slope → Prism constant → T&P → Sea level → Scale factor", "Prism constant → T&P → Slope → Sea level → Scale factor", "T&P → Prism constant → Sea level → Slope → Scale factor", "Scale factor → Sea level → Slope → T&P → Prism constant"], "ans": 1, "exp_ar": "الترتيب الصحيح: ثابت العاكس ← الحرارة والضغط ← الميل ← منسوب سطح البحر ← معامل القياس."}, {"id": 64, "lec": "Week 10 EDM", "type": "TF", "q": "True or False: Short EDM distances suffer the worst relative accuracy because constant and centering errors do not shrink with distance.", "options": ["True", "False"], "ans": 0, "exp_ar": "صحيح (True): الأخطاء الثابتة وأخطاء التسامت تظل ثابتة فتؤثر بنسبة أكبر على المسافات القصيرة."}, {"id": 65, "lec": "Week 10 EDM", "type": "TF", "q": "True or False: Light travels faster inside the glass of a reflector prism than in air.", "options": ["True", "False"], "ans": 1, "exp_ar": "خطأ (False): الضوء أبطأ داخل الزجاج (معامل الانكسار 1.5)، مما يسبب إطالة ظاهرية للمسار الضوئي."}, {"id": 66, "lec": "Week 10 EDM", "type": "Calculation", "q": "An EDM has accuracy ±(2 mm + 2 ppm) and centering errors Ei = Er = ±2 mm. Find the estimated error E for a distance D = 500 m.", "model_en": "D = 500 m = 0.5 km → ppm × D = 2 × 0.5 = 1.0 mm\nE = √(2² + 2² + 2² + 1²) = √(4 + 4 + 4 + 1) = √13 = ±3.61 mm", "exp_ar": "نحول 500 م إلى 0.5 كم ← 2 × 0.5 = 1 مم ← الجذر التربيعي لـ (4+4+4+1) = ±3.6 مم."}, {"id": 67, "lec": "Week 10 EDM", "type": "Calculation", "q": "A level distance D₁ = 1000.000 m is measured at elevations H_A = 100 m and H_B = 200 m (R = 6,370,000 m). Find the sea-level distance D₂.", "model_en": "Correction = ((100 + 200) / (2 × 6,370,000)) × 1000 = (300 / 12,740,000) × 1000 = 0.0235 m ≈ 0.024 m\nD₂ = 1000.000 - 0.024 = 999.976 m", "exp_ar": "تصحيح منسوب سطح البحر = 0.024 م يُطرح لأن النقطتين فوق سطح البحر ← D₂ = 999.976 م."}], "exams": [{"id": "exam1", "title_en": "Mock Exam 1: Theodolite, Angle Measurement & Instrument Errors (Midterm Style)", "title_ar": "الامتحان التجريبي الأول: التيودوليت وقياس الزوايا وأخطاء الأجهزة (نمط الميدتيرم)", "duration_min": 30, "questions": [{"q": "1. What device is used to center a modern theodolite over a ground point?", "opts": ["Alidade", "Optical plummet", "Plumb bob", "Horizontal circle"], "ans": 1, "ar": "التسامت البصري (Optical plummet) يستخدم لضبط المحور الرأسي فوق النقطة الأرضية."}, {"q": "2. The circular bubble of a theodolite should be adjusted using the:", "opts": ["Foot screws", "Optical plummet", "Tribrach", "Tripod legs"], "ans": 3, "ar": "الفقاعة الدائرية تُضبط بأرجل الحامل (Tripod legs)."}, {"q": "3. Centering is defined as:", "opts": ["Adjusting vertical axis to pass through occupied point", "Making telescope horizontal", "Bisecting target with crosshairs", "Setting horizontal circle to zero"], "ans": 0, "ar": "التسامت هو جعل المحور الرأسي يمر بالنقطة المحتلة."}, {"q": "4. A zenith angle (Z) is measured in the vertical plane:", "opts": ["From north direction", "From horizontal plane", "From vertical line (zenith)", "Between two vertical planes"], "ans": 2, "ar": "الزاوية السمتية تُقاس من الخط الرأسي العلوي (Zenith)."}, {"q": "5. A vertical angle (V) is measured:", "opts": ["Horizontally from north", "From the zenith", "Up or down from the horizon", "Clockwise from grid north"], "ans": 2, "ar": "الزاوية الرأسية تُقاس لأعلى (+ve) أو لأسفل (-ve) من المستوى الأفقي (Horizon)."}, {"q": "6. After leveling the plate bubble in two perpendicular positions, why check it again after swinging 180°?", "opts": ["To check horizontal circle", "To check that plate bubble axis is perpendicular to vertical axis", "To check collimation", "To check optical plummet"], "ans": 1, "ar": "للتأكد من تعامد محور ميزان التسوية الطولي مع المحور الرأسي (الاختبار الأول)."}, {"q": "7. If FL zenith reading is 93° 21' 28'', the FR zenith reading assuming no error is:", "opts": ["86° 38' 32''", "93° 21' 28''", "266° 38' 32''", "03° 21' 28''"], "ans": 2, "ar": "360° - 93° 21' 28'' = 266° 38' 32''."}, {"q": "8. FL horizontal reading to a point is 150° 30' 16'' when rotated clockwise. If rotated anticlockwise to the same point in FL, the reading is:", "opts": ["150° 30' 16''", "330° 30' 16''", "209° 29' 44''", "120° 05' 04''"], "ans": 0, "ar": "الدائرة الأفقية ثابتة فلا تتغير القراءة بتغيير اتجاه دوران المنظار لنفس النقطة في نفس الوضع."}, {"q": "9. If FL = 120° 25' 16'' and |FL - FR| = 180° 01' 22'', the corrected FL reading is:", "opts": ["120° 25' 57''", "120° 24' 35''", "120° 26' 38''", "120° 23' 54''"], "ans": 1, "ar": "Δ = 01'22'' / 2 = 41'' ← 120° 25' 16'' - 41'' = 120° 24' 35''."}, {"q": "10. Sight Q = 245° 13' 41'', turn clockwise angle 156° 06' 12'' to set R. Required reading:", "opts": ["156° 06' 12''", "336° 06' 12''", "89° 07' 29''", "41° 19' 53''"], "ans": 3, "ar": "245° 13' 41'' + 156° 06' 12'' - 360° = 41° 19' 53''."}, {"q": "11. Which error is NOT eliminated by measuring on both FL and FR?", "opts": ["Collimation error", "Trunnion axis error", "Vertical-axis tilt error", "Vertical index error"], "ans": 2, "ar": "خطأ ميل المحور الرأسي (β) لا يُلغى بمتوسط الوضعين."}, {"q": "12. In the plate-level test, the bubble is 4 divisions off after turning 180°. How do you correct it?", "opts": ["4 with foot screws", "2 with capstan screws and 2 with foot screws", "4 with capstan screws", "1 with each"], "ans": 1, "ar": "نصحح النصف (2) بمسامير الميزان والنصف (2) بمسامير التسوية."}, {"q": "13. At a horizontal sight (V = 0°), the collimation error equals:", "opts": ["Zero", "γ₁", "2γ₁", "γ₁ tan V"], "ans": 1, "ar": "Δ₁ = γ₁ sec(0°) = γ₁ (أقل قيمة ولا تساوي صفر)."}, {"q": "14. The horizontal-axis (trunnion) test requires a target that is:", "opts": ["Level with the instrument", "Steeply elevated", "At 200 m distance", "Below horizon"], "ans": 1, "ar": "لأن Δ₂ = γ₂ tan V تساوي صفر عند الأفق، فيلزم هدف مرتفع بزاوية حادة."}, {"q": "15. Collimation error γ₁ = 15'' affects a sight at V = 60°. Find Δ₁:", "opts": ["15''", "30''", "7.5''", "26''"], "ans": 1, "ar": "Δ₁ = 15'' × sec(60°) = 15'' × 2 = 30''."}, {"q": "16. Plate-level tilt β = 20'' affects a sight at V = 45°. Find Δ:", "opts": ["20''", "28.3''", "14.1''", "0''"], "ans": 0, "ar": "Δ = 20'' × tan(45°) = 20'' × 1 = 20''."}, {"q": "17. What is the mandatory order for testing the three geometric conditions?", "opts": ["Line of sight → Horizontal axis → Plate level", "Plate level → Line of sight → Horizontal axis", "Horizontal axis → Line of sight → Plate level", "Line of sight → Plate level → Horizontal axis"], "ans": 1, "ar": "ميزان التسوية أولاً ثم خط النظر ثم المحور الأفقي."}, {"q": "18. True or False: Collimation error also changes the measured vertical angle.", "opts": ["True", "False"], "ans": 1, "ar": "خطأ (False): خطأ خط النظر يؤثر على الاتجاهات الأفقية فقط."}, {"q": "19. When vertical-axis tilt (β) exists, the difference |FL - FR| is:", "opts": ["180° ± 2β", "180°", "180° ± β", "360°"], "ans": 1, "ar": "الهدف يقع في موضع واحد في الوضعين فيظل الفرق 180°."}, {"q": "20. If V = +30° and V = -30°, the vertical-axis tilt error Δ = β tan V has:", "opts": ["Same sign", "Opposite signs and equal magnitude", "Zero value", "Different magnitudes"], "ans": 1, "ar": "لأن tan(-30°) = -tan(30°)، فالإشارة تنعكس بنفس القيمة."}]}, {"id": "exam2", "title_en": "Mock Exam 2: Traverse Computation, Bearings & Total Station", "title_ar": "الامتحان التجريبي الثاني: المضلعات والانحرافات والتوتال ستيشن", "duration_min": 35, "questions": [{"q": "1. The main purpose of a traverse is to:", "opts": ["Measure heights", "Extend horizontal control with new known points", "Replace levelling", "Measure magnetic fields"], "ans": 1, "ar": "نقل ومد نقاط التحكم الأفقية (E, N) عبر المشروع."}, {"q": "2. Sum of internal angles of a closed traverse with 6 stations:", "opts": ["540°", "720°", "900°", "1080°"], "ans": 1, "ar": "180° × (6 - 2) = 720°."}, {"q": "3. Five internal angles sum to 540° 00' 25''. What is the correction per angle?", "opts": ["+5''", "-5''", "-25''", "+25''"], "ans": 1, "ar": "الخطأ +25'' ← التصحيح -25'' / 5 = -5'' لكل زاوية."}, {"q": "4. Allowable angular error for σ = 6'' and n = 4 stations:", "opts": ["12''", "24''", "36''", "72''"], "ans": 2, "ar": "3 × 6 × √4 = 36''."}, {"q": "5. Which is good practice for traverse stations?", "opts": ["Acute angles", "Adjacent stations inter-visible", "Lines crossing", "Many very short lines"], "ans": 1, "ar": "تبادل الرؤية بين المحطات المتجاورة شرط أساسي."}, {"q": "6. Bearing BC = 40°, adjusted angle at C = 100°. Bearing CD = ?", "opts": ["120°", "240°", "320°", "140°"], "ans": 2, "ar": "40° + 180° + 100° = 320°."}, {"q": "7. A line has bearing 200°. Signs of ΔE and ΔN are:", "opts": ["+, +", "-, -", "+, -", "-, +"], "ans": 1, "ar": "الربع الثالث (180° إلى 270°): ΔE سالبة و ΔN سالبة."}, {"q": "8. The Bowditch method distributes coordinate errors in proportion to:", "opts": ["Station number", "Line length", "Angle size", "Bearing"], "ans": 1, "ar": "بوديتش يوزع الخطأ بنسبة طول الضلع D."}, {"q": "9. If eE = +0.060 m, eN = -0.080 m, ΣD = 800 m, what is the relative closing error?", "opts": ["1 : 5,000", "1 : 8,000", "1 : 10,000", "1 : 4,000"], "ans": 1, "ar": "e = √(0.06² + 0.08²) = 0.100 m ← 0.100 / 800 = 1 : 8,000."}, {"q": "10. For the data in Q9, what is the Bowditch correction dN for a 200 m line?", "opts": ["-0.020 m", "+0.020 m", "-0.015 m", "+0.015 m"], "ans": 1, "ar": "dN = -(-0.080 / 800) × 200 = +0.020 m."}, {"q": "11. Which north is mainly used for construction projects?", "opts": ["Magnetic north", "True north", "Grid north", "Arbitrary north"], "ans": 2, "ar": "الشمال الشبكي (Grid north) هو المستخدم في المشاريع الإنشائية."}, {"q": "12. Forward and back bearings differ by:", "opts": ["180°", "90°", "360°", "270°"], "ans": 0, "ar": "FB = BB ± 180°."}, {"q": "13. ΔE is positive and ΔN is negative. The forward bearing is:", "opts": ["QB", "180° + QB", "180° - QB", "360° - QB"], "ans": 2, "ar": "الربع الثاني (+, -): FB = 180° - QB."}, {"q": "14. The reduced level of B observed from A is:", "opts": ["RL_A + S cos V", "RL_A + h_i + S sin V - h_r", "RL_A - h_i + h_r", "RL_A + h_r - h_i"], "ans": 1, "ar": "RL_B = RL_A + hi + S sin V - hr."}, {"q": "15. For reduced levels with a total station, the distance should be less than:", "opts": ["200 m", "20 m", "2 km", "1 km"], "ans": 0, "ar": "أقل من 200 متر لتقليل أخطاء الانكسار وتكور الأرض."}, {"q": "16. Given A = (500, 500) and B = (620, 380). What is the forward bearing AB?", "opts": ["45°", "135°", "225°", "315°"], "ans": 1, "ar": "ΔE = +120, ΔN = -120 (ربع تاني) ← 180° - 45° = 135°."}, {"q": "17. RL_A = 50.000 m, h_i = 1.5 m, h_r = 1.8 m, S = 200 m, V = 2°. Find RL_B:", "opts": ["56.680 m", "57.280 m", "43.320 m", "50.300 m"], "ans": 0, "ar": "50 + 1.5 + 200 sin(2°) - 1.8 = 56.680 m."}, {"q": "18. If FB of AB = 47° 30', what is the quadrant bearing of BA?", "opts": ["N 47° 30' E", "S 47° 30' W", "S 42° 30' W", "N 42° 30' E"], "ans": 1, "ar": "FB(BA) = 47°30' + 180° = 227°30' ← S 47° 30' W."}, {"q": "19. Which total station function computes station coordinates from observed known points?", "opts": ["Remote elevation", "Missing distance", "Resection", "Setting out"], "ans": 2, "ar": "Resection (التقاطع العكسي)."}, {"q": "20. What is the acceptable relative closing error for most general engineering surveys?", "opts": ["1 in 500", "1 in 5,000", "1 in 50,000", "1 in 100"], "ans": 1, "ar": "1:5000 لمعظم الأعمال الهندسية."}]}, {"id": "exam3", "title_en": "Mock Exam 3: Comprehensive Final Exam (All 5 Lectures)", "title_ar": "الامتحان التجريبي الثالث: امتحان نهائي شامل لجميع المحاضرات الخمس", "duration_min": 45, "questions": [{"q": "1. EDM determines distance from:", "opts": ["Horizontal angle", "Height difference", "Time or phase of a returned signal", "Prism height"], "ans": 2, "ar": "من زمن الرحلة أو فرق الطور للإشارة المرتدة."}, {"q": "2. The measured path length between the EDM and reflector is:", "opts": ["S", "S / 2", "2S", "4S"], "ans": 2, "ar": "المسار المقطوع ذهاباً وإياباً = 2S."}, {"q": "3. A phase angle of 180° corresponds to a fraction of a wavelength of:", "opts": ["1/4", "1/2", "3/4", "1"], "ans": 1, "ar": "180° / 360° = 1/2."}, {"q": "4. Which part of ±(3 mm + 3 ppm) grows with distance?", "opts": ["The ppm part", "The 3 mm part", "Neither", "Both"], "ans": 0, "ar": "جزء الـ ppm يعتمد على المسافة D."}, {"q": "5. The prism constant from a baseline A-B-C is found from:", "opts": ["AB + BC + AC", "AB - BC", "AC / 2", "AC - (AB + BC)"], "ans": 3, "ar": "P.C. = AC - (AB + BC)."}, {"q": "6. Temperature and pressure correction (T.P.C.) depends on:", "opts": ["Slope angle", "Scale factor", "Pressure and temperature", "Prism type"], "ans": 2, "ar": "يعتمد على الضغط P ودرجة الحرارة T."}, {"q": "7. Horizontal distance D₁ from slope distance S₃ and vertical angle V is:", "opts": ["S₃ sin V", "S₃ cos V", "S₃ tan V", "S₃ / cos V"], "ans": 1, "ar": "D₁ = S₃ cos V."}, {"q": "8. In ETM, the scale factor:", "opts": ["Increases away from the central meridian", "Is always 1", "Decreases away from central meridian", "Depends on temperature"], "ans": 0, "ar": "يزداد بالابتعاد عن خط الطول المركزي."}, {"q": "9. EDM ±(2 mm + 2 ppm), Ei = Er = ±2 mm, D = 500 m. Find estimated error E:", "opts": ["±2.0 mm", "±3.6 mm", "±5.0 mm", "±6.0 mm"], "ans": 1, "ar": "E = √(2² + 2² + 2² + (2×0.5)²) = √13 = ±3.6 mm."}, {"q": "10. D₁ = 1000.000 m, HA = 100 m, HB = 200 m, R = 6,370,000 m. Find D₂:", "opts": ["999.976 m", "1000.024 m", "999.953 m", "999.900 m"], "ans": 0, "ar": "1000 - (300 / 12,740,000) × 1000 = 999.976 m."}, {"q": "11. Why do most EDMs use phase measurement rather than direct time-of-flight?", "opts": ["Time-of-flight requires 6.7 ps accuracy for 1 mm", "Light speed is unknown", "Prisms only reflect phase", "Time-of-flight only works at night"], "ans": 0, "ar": "لأن دقة 1 مم تتطلب قياس الزمن بدقة 6.7 بيكوثانية وده صعب عملياً."}, {"q": "12. Which ETM belt covers Cairo?", "opts": ["Purple Belt (27°E)", "Red Belt (31°E)", "Blue Belt (35°E)", "Yellow Belt (30°E)"], "ans": 1, "ar": "الحزام الأحمر (Red Belt) خط طوله المركزي 31° شرقاً."}, {"q": "13. Which instrument error is NOT removed by FL/FR mean?", "opts": ["Collimation error", "Trunnion axis error", "Vertical-axis tilt error", "Index error"], "ans": 2, "ar": "خطأ ميل المحور الرأسي β لا يُلغى بمتوسط الوضعين."}, {"q": "14. When the line of sight is not perpendicular to the horizontal axis, the telescope sweeps a:", "opts": ["Plane", "Cone", "Sphere", "Cylinder"], "ans": 1, "ar": "يرسم مخروطاً (Cone)."}, {"q": "15. Collimation error has what effect on vertical angles?", "opts": ["Equals γ₁", "Equals γ₁ sec V", "None (zero effect)", "Equals γ₁ tan V"], "ans": 2, "ar": "لا يؤثر إطلاقاً على الزوايا الرأسية."}, {"q": "16. Sum of external angles of a 5-station closed traverse is:", "opts": ["540°", "720°", "900°", "1080°"], "ans": 2, "ar": "180° × (5 + 2) = 900°."}, {"q": "17. Which traverse has no mathematical check?", "opts": ["Closed traverse", "Link traverse", "Unclosed traverse", "Polygon traverse"], "ans": 2, "ar": "المضلع المفتوح (Unclosed traverse)."}, {"q": "18. Fine leveling of the plate bubble uses:", "opts": ["Tripod legs", "Foot screws", "Optical plummet", "Tangent screws"], "ans": 1, "ar": "مسامير التسوية الثلاثة (Foot screws)."}, {"q": "19. If FL zenith reading is 91° 25' 16'' and FL + FR = 360° 03' 22'', corrected FL is:", "opts": ["91° 23' 35''", "91° 26' 57''", "91° 21' 54''", "91° 25' 16''"], "ans": 0, "ar": "خطأ الصفر = +03'22'' / 2 = +01'41'' ← 91° 25' 16'' - 01' 41'' = 91° 23' 35''."}, {"q": "20. In the Transit rule, coordinate errors are distributed proportionally to:", "opts": ["Line length", "Coordinate component magnitude |ΔE|, |ΔN|", "Number of stations", "Measured angles"], "ans": 1, "ar": "الترانزيت توزع بنسبة قيمة المركبة |ΔE| و |ΔN|."}, {"q": "21. A line of 120 m has bearing 135°. Find ΔE and ΔN:", "opts": ["+84.853 m, -84.853 m", "-84.853 m, +84.853 m", "+84.853 m, +84.853 m", "-84.853 m, -84.853 m"], "ans": 0, "ar": "120 sin(135°) = +84.853 m ، 120 cos(135°) = -84.853 m."}, {"q": "22. Which north varies with date, time, and location and is not recommended?", "opts": ["Grid north", "True north", "Magnetic north", "Central meridian"], "ans": 2, "ar": "الشمال المغناطيسي (Magnetic north)."}, {"q": "23. What is the typical prism constant for a SOKKIA prism?", "opts": ["0 mm", "-30 mm", "+30 mm", "-100 mm"], "ans": 1, "ar": "ثابت عاكس SOKKIA يساوي -30 mm."}, {"q": "24. In EDM reductions, humidity effect is:", "opts": ["Multiplied by 10", "Small and ignored", "Subtracted from S₁", "Added to scale factor"], "ans": 1, "ar": "تأثير الرطوبة صغير ويُهمل في حسابات الـ EDM."}, {"q": "25. Dual-axis compensation prevents horizontal angle errors particularly in:", "opts": ["Flat terrain", "Steep vertical sights", "Short distances", "Magnetic storms"], "ans": 1, "ar": "الأرصاد الرأسية الحادة (Steep vertical sights)."}]}], "formulas": [{"cat": "Lecture 7 • Angles", "name": "Vertical & Zenith Angle Relation", "eq": "V = 90° - Z", "note": "+V = Elevation (above horizon), -V = Depression (below horizon)"}, {"cat": "Lecture 7 • FL/FR", "name": "Horizontal & Vertical Face Checks", "eq": "|FR - FL| = 180° (Hz)   |   FL + FR = 360° (Vl)", "note": "Reduced Hz Dir = (FL + FR ± 180°)/2  |  Reduced Vl = ((90° - FL) + (FR - 270°))/2"}, {"cat": "Week 9 • Traverse", "name": "Theoretical Angle Sums", "eq": "Σ Internal = 180°(n - 2)   |   Σ External = 180°(n + 2)", "note": "Internal: anticlockwise naming | External: clockwise naming"}, {"cat": "Week 9 • Traverse", "name": "Allowable Angular Error & Correction", "eq": "Allowable = 3 σ √n   |   Corr. per angle = -Error / n", "note": "Error = Σ Observed - Theoretical Sum"}, {"cat": "Week 9 • Traverse", "name": "Bearing Propagation", "eq": "Bearing(next) = Bearing(prev) + 180° + Adjusted Angle", "note": "Subtract 360° if > 360°; add 360° if < 0°"}, {"cat": "Week 9 • Traverse", "name": "Linear Misclosure & Relative Accuracy", "eq": "e = √(eE² + eN²)   |   Relative Error = 1 : (ΣD / e)", "note": "Standards: 1:5,000 (general), 1:10,000 (large), 1:20,000 (major)"}, {"cat": "Week 9 • Traverse", "name": "Bowditch vs. Transit Adjustments", "eq": "Bowditch: dE = -(eE/ΣD)×D   |   Transit: dE = -(eE/Σ|ΔE|)×|ΔE|", "note": "Same structure for dN using eN, ΣD, and Σ|ΔN|"}, {"cat": "Lecture 9 • Errors", "name": "Three Instrument Error Formulas", "eq": "Tilt: Δ = β tan V   |   Collimation: Δ₁ = γ₁ sec V   |   Trunnion: Δ₂ = γ₂ tan V", "note": "Only Δ₁ and Δ₂ are cancelled by FL/FR mean; Tilt (β) is NOT removed!"}, {"cat": "Lecture 9 • Errors", "name": "Line Extension (180°) Error", "eq": "180° + Error(V₁) + Error(V₂)", "note": "Substitute β tan V, γ₁ sec V, or γ₂ tan V for V₁ and V₂"}, {"cat": "Week 10 • TS", "name": "Polar ↔ Plane Coordinates", "eq": "ΔE = d sin θ , ΔN = d cos θ   |   d = √(ΔE² + ΔN²) , QB = tan⁻¹(|ΔE|/|ΔN|)", "note": "Q1: FB=QB | Q2: 180°-QB | Q3: 180°+QB | Q4: 360°-QB"}, {"cat": "Week 10 • TS", "name": "Total Station 3D & Reduced Level", "eq": "E = E_A + S cos V sin FB   |   N = N_A + S cos V cos FB   |   RL_B = RL_A + h_i + S sin V - h_r", "note": "Keep sight distance < 200 m for reduced levels"}, {"cat": "Week 10 • EDM", "name": "EDM Phase & Accuracy", "eq": "S = (nλ + Δλ)/2 , Δλ = (φ/360°)λ   |   E = √(Ei² + Er² + Ec² + (ppm×D)²)", "note": "D in km; 2S = (c/r)Δt"}, {"cat": "Week 10 • EDM", "name": "6-Step EDM Reduction Chain", "eq": "1) S₂=S₁+P.C.  2) S₃=S₂(1+TPC×10⁻⁶)  3) D₁=S₃ cos V  4) D₂=D₁-((H_A+H_B)/2R)D₁  5) D₃=D₂×S.F.", "note": "TPC = 279.6 - 80P/(273.2+T) ppm | P.C. = AC - (AB + BC)"}]};
+
+// ============================================================================
+// STATE & LOCALSTORAGE PERSISTENCE
+// ============================================================================
+const STORAGE_KEY = "geo_surveying_portal_v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+  completedModules: [],
+  masteredCards: [],
+  solvedBank: {},
+  examScores: {},
+  dark: false,
+  langMode: "both"
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById("statModules").textContent = `${state.completedModules.length} / ${COURSE_DATA.modules.length}`;
+  document.getElementById("statCards").textContent = `${state.masteredCards.length} / ${COURSE_DATA.flashcards.length}`;
+  document.getElementById("statBank").textContent = `${Object.keys(state.solvedBank).length} / ${COURSE_DATA.bank.length}`;
+  const scores = Object.values(state.examScores);
+  document.getElementById("statExam").textContent = scores.length ? Math.max(...scores) + "%" : "—";
+}
+
+function resetAllProgress() {
+  if (!confirm("Reset all saved study progress, flashcards, and exam scores?")) return;
+  state = { completedModules: [], masteredCards: [], solvedBank: {}, examScores: {}, dark: state.dark, langMode: state.langMode };
+  saveState();
+  renderModule(currentModuleIdx);
+  renderQBank();
+  renderFlashcard();
+}
+
+// Theme & Language Mode
+function applyThemeAndLang() {
+  document.body.classList.toggle("dark", !!state.dark);
+  document.getElementById("themeBtn").textContent = state.dark ? "☀️ Light" : "🌙 Dark";
+  document.body.classList.remove("hide-ar", "hide-en");
+  if (state.langMode === "en") {
+    document.body.classList.add("hide-ar");
+    document.getElementById("langModeBtn").textContent = "🌐 EN Only";
+  } else if (state.langMode === "ar") {
+    document.body.classList.add("hide-en");
+    document.getElementById("langModeBtn").textContent = "🌐 AR Only";
+  } else {
+    document.getElementById("langModeBtn").textContent = "🌐 EN + AR";
+  }
+}
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  applyThemeAndLang();
+  saveState();
+}
+
+function cycleLangMode() {
+  const order = ["both", "en", "ar"];
+  state.langMode = order[(order.indexOf(state.langMode) + 1) % order.length];
+  applyThemeAndLang();
+  saveState();
+}
+
+// Navigation Tabs
+function switchTab(tabId, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + tabId).classList.add("active");
+  btn.classList.add("active");
+}
+
+// ============================================================================
+// 1. RENDER LECTURE MODULES
+// ============================================================================
+let currentModuleIdx = 0;
+
+function renderModulePills() {
+  const bar = document.getElementById("modulePills");
+  bar.innerHTML = COURSE_DATA.modules.map((m, idx) => {
+    const done = state.completedModules.includes(m.id) ? " ✓" : "";
+    return `<button class="pill ${idx === currentModuleIdx ? 'active' : ''}" onclick="renderModule(${idx})">${m.badge}${done}</button>`;
+  }).join("");
+}
+
+function toggleModuleDone(modId) {
+  const i = state.completedModules.indexOf(modId);
+  if (i === -1) state.completedModules.push(modId);
+  else state.completedModules.splice(i, 1);
+  saveState();
+  renderModule(currentModuleIdx);
+}
+
+function renderModule(idx) {
+  currentModuleIdx = idx;
+  renderModulePills();
+  const m = COURSE_DATA.modules[idx];
+  const isDone = state.completedModules.includes(m.id);
+  let html = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="badge">${m.badge}</span>
+          <h2 class="en-only">${m.title_en}</h2>
+          <h3 class="ar-block ar-only" style="color:var(--primary);margin-top:4px;">${m.title_ar}</h3>
+        </div>
+        <button class="btn ${isDone ? 'btn-accent' : 'btn-primary'}" onclick="toggleModuleDone('${m.id}')">
+          ${isDone ? '✓ Completed (تمت المذاكرة)' : 'Mark Module Completed'}
+        </button>
+      </div>
+      <p class="ar-block ar-only" style="margin-top:12px;padding:12px;background:var(--primary-soft);border-radius:8px;">
+        <strong>نظرة عامة:</strong> ${m.summary_ar}
+      </p>
+    </div>
+  `;
+
+  m.sections.forEach(sec => {
+    let termsHtml = "";
+    if (sec.key_terms && sec.key_terms.length) {
+      termsHtml = `<div class="terms-grid">` + sec.key_terms.map(t =>
+        `<div class="term-chip"><strong>${t[0]}</strong><span class="ar-only">${t[1]}</span></div>`
+      ).join("") + `</div>`;
+    }
+    html += `
+      <div class="card">
+        <h3 class="en-only" style="color:var(--primary);">${sec.heading_en}</h3>
+        <h4 class="ar-block ar-only" style="color:var(--accent);margin-bottom:10px;">${sec.heading_ar}</h4>
+        <div class="ar-block">${sec.content_ar}</div>
+        ${termsHtml}
+      </div>
+    `;
+  });
+
+  document.getElementById("moduleContainer").innerHTML = html;
+}
+
+// ============================================================================
+// 2. RENDER ENGLISH EXAM DECODER & MODEL ANSWERS
+// ============================================================================
+function renderEnglishGuide() {
+  document.getElementById("commandWordsBody").innerHTML = COURSE_DATA.commands.map(c => `
+    <tr>
+      <td><strong>${c.word}</strong></td>
+      <td class="ar-block">${c.ar}</td>
+      <td class="ar-block">${c.tip}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("modelAnswersContainer").innerHTML = COURSE_DATA.models.map(m => `
+    <div class="card">
+      <span class="badge">${m.topic}</span>
+      <h4 style="margin-bottom:8px;">Q: ${m.q_en}</h4>
+      <div style="background:var(--surface-alt);padding:12px;border-radius:8px;white-space:pre-line;font-weight:500;">
+        <strong>Model Answer (EN):</strong><br>${m.a_en}
+      </div>
+      <div class="ar-block ar-only" style="margin-top:10px;padding:10px 14px;background:var(--accent-soft);border-radius:8px;white-space:pre-line;">
+        <strong>الترجمة والشرح المبسط:</strong><br>${m.a_ar}
+      </div>
+    </div>
+  `).join("");
+}
+
+// ============================================================================
+// 3. RENDER FORMULAS & INTERACTIVE CALCULATORS
+// ============================================================================
+function renderFormulas() {
+  document.getElementById("formulaSheetBody").innerHTML = COURSE_DATA.formulas.map(f => `
+    <tr>
+      <td><strong>${f.cat}</strong></td>
+      <td>${f.name}</td>
+      <td><code>${f.eq}</code></td>
+      <td>${f.note}</td>
+    </tr>
+  `).join("");
+}
+
+function toDeg(d, m, s) {
+  const sign = d < 0 ? -1 : 1;
+  return sign * (Math.abs(d) + m / 60 + s / 3600);
+}
+
+function fmtDMS(deg) {
+  const sign = deg < 0 ? "-" : "";
+  let abs = Math.abs(deg);
+  let d = Math.floor(abs);
+  let remM = (abs - d) * 60;
+  let m = Math.floor(remM);
+  let s = ((remM - m) * 60).toFixed(1);
+  if (parseFloat(s) >= 60) { s = "0.0"; m += 1; }
+  if (m >= 60) { m = 0; d += 1; }
+  return `${sign}${d}° ${String(m).padStart(2,'0')}' ${String(s).padStart(4,'0')}''`;
+}
+
+function runCalc1() {
+  const type = document.getElementById("c1Type").value;
+  const fl = toDeg(+document.getElementById("c1FlD").value, +document.getElementById("c1FlM").value, +document.getElementById("c1FlS").value);
+  const fr = toDeg(+document.getElementById("c1FrD").value, +document.getElementById("c1FrM").value, +document.getElementById("c1FrS").value);
+  if (type === "hz") {
+    let frAdj = fr >= 180 ? fr - 180 : fr + 180;
+    let diff = Math.abs(fr - fl);
+    let mean = (fl + frAdj) / 2;
+    document.getElementById("c1Out").innerHTML = `|FR - FL| = ${fmtDMS(diff)}<br>Reduced Direction = <strong>${fmtDMS(mean)}</strong>`;
+  } else {
+    let sum = fl + fr;
+    let rFl = 90 - fl;
+    let rFr = fr - 270;
+    let finalV = (rFl + rFr) / 2;
+    document.getElementById("c1Out").innerHTML = `Sum (FL + FR) = ${fmtDMS(sum)}<br>Reduced FL = ${fmtDMS(rFl)} | Reduced FR = ${fmtDMS(rFr)}<br>Final Vertical Angle = <strong>${fmtDMS(finalV)}</strong>`;
+  }
+}
+
+function runCalc2() {
+  const err = +document.getElementById("c2Err").value;
+  const vRad = (+document.getElementById("c2V").value) * Math.PI / 180;
+  const dTilt = err * Math.tan(vRad);
+  const dColl = err / Math.cos(vRad);
+  const dTrun = err * Math.tan(vRad);
+  document.getElementById("c2Out").innerHTML = `
+    Tilt Error (Δ = β tan V) = <strong>${dTilt.toFixed(2)}''</strong><br>
+    Collimation Error (Δ₁ = γ₁ sec V) = <strong>${dColl.toFixed(2)}''</strong><br>
+    Trunnion Error (Δ₂ = γ₂ tan V) = <strong>${dTrun.toFixed(2)}''</strong>
+  `;
+}
+
+function runCalc3a() {
+  const dE = +document.getElementById("c3dE").value;
+  const dN = +document.getElementById("c3dN").value;
+  const dist = Math.hypot(dE, dN);
+  const qb = Math.atan(Math.abs(dE) / Math.abs(dN)) * 180 / Math.PI;
+  let fb = qb, quad = "";
+  if (dE >= 0 && dN >= 0) { fb = qb; quad = "1st (+, +)"; }
+  else if (dE >= 0 && dN < 0) { fb = 180 - qb; quad = "2nd (+, -)"; }
+  else if (dE < 0 && dN < 0) { fb = 180 + qb; quad = "3rd (-, -)"; }
+  else { fb = 360 - qb; quad = "4th (-, +)"; }
+  document.getElementById("c3aOut").innerHTML = `Quadrant: ${quad} | Distance d = <strong>${dist.toFixed(3)} m</strong><br>QB = ${fmtDMS(qb)} | Whole-Circle FB = <strong>${fmtDMS(fb)}</strong>`;
+}
+
+function runCalc3b() {
+  const rlA = +document.getElementById("c3rlA").value;
+  const hi = +document.getElementById("c3hi").value;
+  const hr = +document.getElementById("c3hr").value;
+  const S = +document.getElementById("c3S").value;
+  const V = (+document.getElementById("c3V").value) * Math.PI / 180;
+  const D = S * Math.cos(V);
+  const rlB = rlA + hi + S * Math.sin(V) - hr;
+  document.getElementById("c3bOut").innerHTML = `Horizontal Distance D = <strong>${D.toFixed(3)} m</strong><br>Reduced Level RL_B = <strong>${rlB.toFixed(3)} m</strong>`;
+}
+
+function runCalc4() {
+  const S1 = +document.getElementById("c4S1").value;
+  const PC = (+document.getElementById("c4PC").value) / 1000;
+  const T = +document.getElementById("c4T").value;
+  const P = +document.getElementById("c4P").value;
+  const V = (+document.getElementById("c4V").value) * Math.PI / 180;
+  const Hmean = +document.getElementById("c4H").value;
+  const SF = +document.getElementById("c4SF").value;
+  const S2 = S1 + PC;
+  const TPC = 279.6 - (80 * P) / (273.2 + T);
+  const S3 = S2 * (1 + TPC * 1e-6);
+  const D1 = S3 * Math.cos(V);
+  const D2 = D1 - (Hmean / 6370000) * D1;
+  const D3 = D2 * SF;
+  document.getElementById("c4Out").innerHTML = `
+    1) S₂ = ${S2.toFixed(3)} m<br>
+    2) T.P.C. = ${TPC.toFixed(2)} ppm → S₃ = ${S3.toFixed(3)} m<br>
+    3) Slope D₁ = ${D1.toFixed(3)} m<br>
+    4) Sea-level D₂ = ${D2.toFixed(3)} m<br>
+    5) Grid Distance D₃ = <strong>${D3.toFixed(3)} m</strong>
+  `;
+}
+
+// ============================================================================
+// 4. FLASHCARDS ENGINE
+// ============================================================================
+let fcCategory = "ALL";
+let fcIndex = 0;
+
+function getFilteredCards() {
+  return fcCategory === "ALL" ? COURSE_DATA.flashcards : COURSE_DATA.flashcards.filter(c => c.cat === fcCategory);
+}
+
+function renderFlashcardFilters() {
+  const cats = ["ALL", ...new Set(COURSE_DATA.flashcards.map(c => c.cat))];
+  document.getElementById("fcFilters").innerHTML = cats.map(c =>
+    `<button class="pill ${c === fcCategory ? 'active' : ''}" onclick="fcCategory='${c}';fcIndex=0;renderFlashcardFilters();renderFlashcard();">${c}</button>`
+  ).join("");
+}
+
+function renderFlashcard() {
+  const list = getFilteredCards();
+  if (!list.length) return;
+  if (fcIndex >= list.length) fcIndex = 0;
+  const card = list[fcIndex];
+  const globalIdx = COURSE_DATA.flashcards.indexOf(card);
+  const mastered = state.masteredCards.includes(globalIdx);
+  document.getElementById("fcCard").classList.remove("flipped");
+  document.getElementById("fcBadge").textContent = card.cat + (mastered ? " • ✓ Mastered" : "");
+  document.getElementById("fcFront").textContent = card.front;
+  document.getElementById("fcBackEn").textContent = card.back_en;
+  document.getElementById("fcBackAr").textContent = card.back_ar;
+  document.getElementById("fcCounter").textContent = `Card ${fcIndex + 1} of ${list.length}`;
+}
+
+function nextCard() {
+  const list = getFilteredCards();
+  fcIndex = (fcIndex + 1) % list.length;
+  renderFlashcard();
+}
+function prevCard() {
+  const list = getFilteredCards();
+  fcIndex = (fcIndex - 1 + list.length) % list.length;
+  renderFlashcard();
+}
+function toggleMasterCard() {
+  const card = getFilteredCards()[fcIndex];
+  const globalIdx = COURSE_DATA.flashcards.indexOf(card);
+  const pos = state.masteredCards.indexOf(globalIdx);
+  if (pos === -1) state.masteredCards.push(globalIdx);
+  else state.masteredCards.splice(pos, 1);
+  saveState();
+  renderFlashcard();
+}
+
+// ============================================================================
+// 5. QUESTION BANK ENGINE
+// ============================================================================
+function renderQBank() {
+  const lec = document.getElementById("qbLecFilter").value;
+  const type = document.getElementById("qbTypeFilter").value;
+  const filtered = COURSE_DATA.bank.filter(item =>
+    (lec === "ALL" || item.lec === lec) && (type === "ALL" || item.type === type)
+  );
+  document.getElementById("qbCountLabel").textContent = `Showing ${filtered.length} Questions`;
+
+  document.getElementById("qbankContainer").innerHTML = filtered.map((q, idx) => {
+    const prevChoice = state.solvedBank[q.id];
+    if (q.type === "MCQ" || q.type === "TF") {
+      const optsHtml = q.options.map((opt, oIdx) => {
+        let cls = "q-opt";
+        if (prevChoice !== undefined) {
+          if (oIdx === q.ans) cls += " correct";
+          else if (oIdx === prevChoice) cls += " wrong";
+        }
+        return `<button class="${cls}" onclick="answerBankQ(${q.id}, ${oIdx})">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+      }).join("");
+      return `
+        <div class="q-card">
+          <span class="badge">${q.lec} • ${q.type}</span>
+          <p style="font-weight:700;margin:6px 0;">${idx + 1}. ${q.q}</p>
+          ${optsHtml}
+          <div class="q-exp ${prevChoice !== undefined ? 'show' : ''}">
+            <strong>الشرح:</strong> ${q.exp_ar}
+          </div>
+        </div>
+      `;
+    } else {
+      const revealed = prevChoice === "revealed";
+      return `
+        <div class="q-card">
+          <span class="badge">${q.lec} • ${q.type}</span>
+          <p style="font-weight:700;margin:6px 0;">${idx + 1}. ${q.q}</p>
+          <button class="btn btn-primary" onclick="revealSubjQ(${q.id})">Show Model Answer & Arabic Explanation</button>
+          <div class="q-exp ${revealed ? 'show' : ''}" style="direction:ltr;text-align:left;">
+            <div style="white-space:pre-line;font-weight:600;margin-bottom:8px;">${q.model_en}</div>
+            <div class="ar-block" style="border-top:1px solid var(--border);padding-top:8px;"><strong>الشرح:</strong> ${q.exp_ar}</div>
+          </div>
+        </div>
+      `;
+    }
+  }).join("");
+}
+
+function answerBankQ(qId, optIdx) {
+  state.solvedBank[qId] = optIdx;
+  saveState();
+  renderQBank();
+}
+function revealSubjQ(qId) {
+  state.solvedBank[qId] = "revealed";
+  saveState();
+  renderQBank();
+}
+
+// ============================================================================
+// 6. THREE TIMED MOCK EXAMS ENGINE
+// ============================================================================
+let activeExam = null;
+let examAnswers = {};
+let examTimerInterval = null;
+let secondsLeft = 0;
+
+function renderExamCards() {
+  document.getElementById("examCardsGrid").innerHTML = COURSE_DATA.exams.map(ex => {
+    const best = state.examScores[ex.id];
+    return `
+      <div class="card">
+        <span class="badge">${ex.questions.length} Questions • ${ex.duration_min} Minutes</span>
+        <h3>${ex.title_en}</h3>
+        <p class="ar-block" style="color:var(--text-muted);margin:6px 0 12px;">${ex.title_ar}</p>
+        <p style="font-weight:700;margin-bottom:12px;color:var(--accent);">Best Score: ${best !== undefined ? best + '%' : 'Not attempted yet'}</p>
+        <button class="btn btn-primary" onclick="startExam('${ex.id}')">Start Timed Exam ▶</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function startExam(examId) {
+  activeExam = COURSE_DATA.exams.find(e => e.id === examId);
+  examAnswers = {};
+  secondsLeft = activeExam.duration_min * 60;
+  document.getElementById("examSelector").style.display = "none";
+  const area = document.getElementById("activeExamArea");
+  area.style.display = "block";
+
+  renderExamQuestions(false);
+  clearInterval(examTimerInterval);
+  examTimerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(examTimerInterval);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById("examTimer");
+  if (!el) return;
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function selectExamOpt(qIdx, oIdx) {
+  examAnswers[qIdx] = oIdx;
+  document.querySelectorAll(`[data-eq="${qIdx}"]`).forEach((btn, i) => {
+    btn.style.borderColor = i === oIdx ? "var(--primary)" : "var(--border)";
+    btn.style.background = i === oIdx ? "var(--primary-soft)" : "var(--surface-alt)";
+    btn.style.fontWeight = i === oIdx ? "700" : "400";
+  });
+}
+
+function renderExamQuestions(submitted) {
+  const area = document.getElementById("activeExamArea");
+  let scoreBanner = "";
+  if (submitted) {
+    let correct = 0;
+    activeExam.questions.forEach((q, i) => { if (examAnswers[i] === q.ans) correct++; });
+    const pct = Math.round((correct / activeExam.questions.length) * 100);
+    if (state.examScores[activeExam.id] === undefined || pct > state.examScores[activeExam.id]) {
+      state.examScores[activeExam.id] = pct;
+      saveState();
+    }
+    scoreBanner = `
+      <div class="card" style="border:2px solid var(--accent);background:var(--accent-soft);">
+        <h2>Exam Result: ${correct} / ${activeExam.questions.length} (${pct}%)</h2>
+        <p class="ar-block" style="margin-top:6px;">راجع الأسئلة بالأسفل—كل إجابة غلط موضح تحتها الحل الصحيح والشرح بالمصري.</p>
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="exitExam()">← Back to All Exams</button>
+      </div>
+    `;
+  }
+
+  const headerHtml = submitted ? scoreBanner : `
+    <div class="exam-header">
+      <div><strong>${activeExam.title_en}</strong></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="timer-box" id="examTimer">${activeExam.duration_min}:00</div>
+        <button class="btn btn-accent" onclick="submitExam()">Submit & Grade ✓</button>
+      </div>
+    </div>
+  `;
+
+  const qHtml = activeExam.questions.map((q, i) => {
+    const chosen = examAnswers[i];
+    const opts = q.opts.map((opt, oIdx) => {
+      let cls = "q-opt";
+      if (submitted) {
+        if (oIdx === q.ans) cls += " correct";
+        else if (oIdx === chosen) cls += " wrong";
+      }
+      const clickAttr = submitted ? "" : `onclick="selectExamOpt(${i}, ${oIdx})"`;
+      return `<button class="${cls}" data-eq="${i}" ${clickAttr}>${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+    }).join("");
+
+    const expHtml = submitted ? `
+      <div class="q-exp show">
+        <strong>${chosen === q.ans ? '✓ إجابة صحيحة' : '✗ إجابة خاطئة'} — الشرح:</strong> ${q.ar}
+      </div>
+    ` : "";
+
+    return `<div class="q-card"><p style="font-weight:700;margin-bottom:8px;">${q.q}</p>${opts}${expHtml}</div>`;
+  }).join("");
+
+  area.innerHTML = headerHtml + qHtml + (submitted ? "" : `<button class="btn btn-accent" style="width:100%;padding:14px;font-size:1rem;" onclick="submitExam()">Submit Exam & See Score ✓</button>`);
+  if (!submitted) updateTimerDisplay();
+}
+
+function submitExam() {
+  clearInterval(examTimerInterval);
+  renderExamQuestions(true);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function exitExam() {
+  clearInterval(examTimerInterval);
+  document.getElementById("activeExamArea").style.display = "none";
+  document.getElementById("examSelector").style.display = "block";
+  renderExamCards();
+}
+
+// ============================================================================
+// INIT
+// ============================================================================
+applyThemeAndLang();
+updateStats();
+renderModule(0);
+renderEnglishGuide();
+renderFormulas();
+renderFlashcardFilters();
+renderFlashcard();
+renderQBank();
+renderExamCards();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body>
+</html>
